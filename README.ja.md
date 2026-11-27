@@ -176,8 +176,10 @@ npm run generate:boundaries -- path/to/N03-20250101.shp path/to/KEN_ALL_ROME.CSV
 このプロジェクトは以下の技術およびオープンソースライブラリを使用しています。
 
 - **Framework**: [Next.js](https://nextjs.org/) (App Router) / [React](https://react.dev/) / [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4) 
-- **Rendering**: Canvas API
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
+- **UI Primitives**: [Radix UI](https://www.radix-ui.com/)
+- **Sensors**: Geolocation API / DeviceMotion / Screen Wake Lock API
+- **Rendering**: Canvas API (シェアカード画像の描画、Web Share API で共有)
 - **Storage**: IndexedDB / [Dexie.js](https://dexie.org/)
 - **Map**: [MapLibre GL JS](https://maplibre.org/) / [OpenFreeMap](https://openfreemap.org/)
 - **Hexagonal Grid**: [h3-js](https://github.com/uber/h3-js) (Licensed under Apache-2.0)
@@ -185,6 +187,7 @@ npm run generate:boundaries -- path/to/N03-20250101.shp path/to/KEN_ALL_ROME.CSV
 - **Weather**: [Open-Meteo](https://open-meteo.com/)
 - **i18n & Theme**: [next-intl](https://next-intl.dev/) / [next-themes](https://github.com/pacocoursey/next-themes)
 - **Icons**: [Lucide React](https://lucide.dev/) (Licensed under ISC)
+- **PWA**: Web App Manifest / Service Worker (自前実装、オフライン対応)
 - **Hosting**: [Vercel](https://vercel.com/)
 
 地図データは © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors、タイルは OpenFreeMap / [OpenMapTiles](https://openmaptiles.org/) を利用しています。地図上にも出典を表示しています。

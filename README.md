@@ -176,8 +176,10 @@ This regenerates the per-municipality and per-prefecture boundaries (`public/bou
 This project uses the following technologies and open-source libraries.
 
 - **Framework**: [Next.js](https://nextjs.org/) (App Router) / [React](https://react.dev/) / [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4) 
-- **Rendering**: Canvas API
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
+- **UI Primitives**: [Radix UI](https://www.radix-ui.com/)
+- **Sensors**: Geolocation API / DeviceMotion / Screen Wake Lock API
+- **Rendering**: Canvas API (share card images shared via Web Share API)
 - **Storage**: IndexedDB / [Dexie.js](https://dexie.org/)
 - **Map**: [MapLibre GL JS](https://maplibre.org/) / [OpenFreeMap](https://openfreemap.org/)
 - **Hexagonal Grid**: [h3-js](https://github.com/uber/h3-js) (Licensed under Apache-2.0)
@@ -185,6 +187,7 @@ This project uses the following technologies and open-source libraries.
 - **Weather**: [Open-Meteo](https://open-meteo.com/)
 - **i18n & Theme**: [next-intl](https://next-intl.dev/) / [next-themes](https://github.com/pacocoursey/next-themes)
 - **Icons**: [Lucide React](https://lucide.dev/) (Licensed under ISC)
+- **PWA**: Web App Manifest / Service Worker (hand-written, offline support)
 - **Hosting**: [Vercel](https://vercel.com/)
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by OpenFreeMap / [OpenMapTiles](https://openmaptiles.org/). Attribution is also shown on the map.
