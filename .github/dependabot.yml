@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    # 公開直後の版は、乗っ取られたパッケージが混ざっていても取り下げられる前のことがある。1週間たってから提案させる
+    # (セキュリティ更新にはこの待ちはかからない)
+    cooldown:
+      default-days: 7
+    ignore:
+      # eslint-config-next が使う typescript-eslint 8 の peerDependencies が typescript <6.1.0 で、
+      # 最新の major に上げると依存が解決できず更新が失敗する。typescript-eslint が対応したら外す
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # @types/node は実行環境の Node.js (package.json の engines) と major をそろえる。
+      # Node.js の major を上げるときに、ここの上限も一緒に上げる
+      - dependency-name: "@types/node"
+        versions:
+          - ">=25"
+    groups:
+      # minor と patch は互換のはずなので、まとめて1つの PR にする
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      # major は書き換えが要ることがあるので、minor と混ぜずに別の PR にする。
+      # next と eslint-config-next はバージョンをそろえる必要があり、同じ PR に入れたい
+      major:
+        update-types:
+          - major
