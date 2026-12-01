@@ -5,6 +5,10 @@ import type { GTrailPoint } from "../gTrail";
 export interface DriveFrame {
   speedMps: number | null;
   gpsAccuracyM: number | null;
+  /** 端末が向いている方位（北を0とした時計回りの度）。コンパスがなければ GPS の進行方向。一度も取れていなければ null */
+  headingDeg: number | null;
+  /** GPS の進行方向を使っていて、停車中や GPS 途絶で headingDeg が最後に取れた値のままになっている */
+  headingHeld: boolean;
   g: GForce | null;
   gTrail: readonly GTrailPoint[];
   avgMps: number | null;
@@ -23,6 +27,9 @@ export interface DriveLabels {
   gpsWaiting: string;
   gMagnitude: string;
   gUnit: string;
+  degreeUnit: string;
+  /** 北から時計回りの8方位 */
+  directions: readonly string[];
 }
 
 export interface Rect {

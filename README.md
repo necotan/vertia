@@ -31,7 +31,7 @@ Try it right away in your browser, no setup needed. Open the drive screen on a d
 **[vertia-app.vercel.app](https://vertia-app.vercel.app)**
 
 ## Features
-The drive screen centers on a speed readout and a circular G meter, alongside average, median, and top speed and the GPS accuracy. Screen Wake Lock keeps the screen from sleeping while you drive.
+The drive screen centers on a speed readout and a circular G meter, alongside average, median, and top speed and the GPS accuracy. A compass tape at the top, like the ones in FPS games, shows the direction the device faces in degrees and as a compass point. Screen Wake Lock keeps the screen from sleeping while you drive.
 
 You start and stop recording manually. GPS is saved at the rate the device reports (about 1Hz), and acceleration and angular velocity at 50-60Hz without downsampling. If the app is closed during a recording, it recovers the next time you open it by recomputing the stats from the saved data.
 

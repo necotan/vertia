@@ -1,5 +1,6 @@
 import type { SessionCalibration, SessionWeather, Vec3 } from "@/lib/db/schema";
 import { detectDriveCapabilities, isDriveSupported } from "@/lib/sensors/capabilities";
+import { subscribeCompass } from "@/lib/sensors/compass";
 import { watchGeolocation, type GeoErrorKind, type GeoFix } from "@/lib/sensors/geolocation";
 import {
   requestMotionPermission,
@@ -13,6 +14,7 @@ import { WeatherWatcher } from "@/lib/weather/WeatherWatcher";
 import { ForwardEstimator } from "./forwardEstimator";
 import { createCalibration, GForceLowPass, GravityAverager, toGForce, type Calibration } from "./gForce";
 import { GTrail } from "./gTrail";
+import { resolveHeading } from "./heading";
 import { G_DISPLAY_TIME_CONSTANT_MS, LiveStats, resolveSpeed } from "./liveStats";
 import { SessionRecorder } from "./recorder";
 import type { DriveFrame } from "./renderer/types";
@@ -40,6 +42,8 @@ const CALIBRATION_DURATION_MS = 1500;
 const CALIBRATION_MIN_SAMPLES = 20;
 // この時間GPSの更新がなければ速度表示を無効にする
 const GPS_STALE_MS = 5000;
+// コンパスの値がこの時間届かなければ、GPS の進行方向に切り替える
+const COMPASS_STALE_MS = 2000;
 
 /** 高頻度の値は frame に保持し、React には粗い状態変化だけを通知する */
 export class DriveController {
@@ -48,6 +52,8 @@ export class DriveController {
   private readonly frame: DriveFrame = {
     speedMps: null,
     gpsAccuracyM: null,
+    headingDeg: null,
+    headingHeld: false,
     g: null,
     gTrail: this.gTrail.points,
     avgMps: null,
@@ -64,10 +70,12 @@ export class DriveController {
   private calibrationStartedAt = 0;
   private lastFix: GeoFix | null = null;
   private lastFixReceivedAt = 0;
+  private lastCompassAt = 0;
   private recorder: SessionRecorder | null = null;
   private weather: WeatherWatcher | null = null;
   private unsubscribeMotion: (() => void) | null = null;
   private unsubscribeGeo: (() => void) | null = null;
+  private unsubscribeCompass: (() => void) | null = null;
   private disposed = false;
 
   constructor(private readonly onUiChange: (state: DriveUiState) => void) {
@@ -80,6 +88,7 @@ export class DriveController {
       this.frame.speedMps = null;
       this.frame.gpsAccuracyM = null;
     }
+    if (this.compassStale(now) && now - this.lastFixReceivedAt > GPS_STALE_MS) this.frame.headingHeld = true;
     this.frame.recordingElapsedMs = this.recorder ? now - this.recorder.startedAt : null;
     return this.frame;
   };
@@ -155,6 +164,7 @@ export class DriveController {
     this.weather = new WeatherWatcher(this.handleWeather);
     this.unsubscribeGeo = watchGeolocation(this.handleFix, this.handleGeoError);
     this.unsubscribeMotion = subscribeMotion(this.handleMotion);
+    this.unsubscribeCompass = subscribeCompass(this.handleCompass);
     this.beginCalibration();
   }
 
@@ -211,7 +221,17 @@ export class DriveController {
 
   private readonly handleFix = (fix: GeoFix): void => {
     const speed = resolveSpeed(this.lastFix, fix);
+    const heading = resolveHeading(this.lastFix, fix, speed);
     this.lastFix = fix;
+    // コンパスがない端末だけ GPS の進行方向を使う。停車中は向きが取れないため、最後の向きを残して保持中として表示する
+    if (this.compassStale(Date.now())) {
+      if (heading !== null) {
+        this.frame.headingDeg = heading;
+        this.frame.headingHeld = false;
+      } else {
+        this.frame.headingHeld = true;
+      }
+    }
     this.lastFixReceivedAt = Date.now();
     this.frame.speedMps = speed;
     this.frame.gpsAccuracyM = fix.accuracy;
@@ -227,6 +247,16 @@ export class DriveController {
       this.frame.maxMps = s.maxSpeedMps;
     }
   };
+
+  private readonly handleCompass = (deg: number): void => {
+    this.lastCompassAt = Date.now();
+    this.frame.headingDeg = deg;
+    this.frame.headingHeld = false;
+  };
+
+  private compassStale(now: number): boolean {
+    return now - this.lastCompassAt > COMPASS_STALE_MS;
+  }
 
   // 記録開始に間に合わなかった場合も、届いた時点で記録に書き込む
   private readonly handleWeather = (weather: SessionWeather): void => {
@@ -255,8 +285,11 @@ export class DriveController {
   private stopSensors(): void {
     this.unsubscribeMotion?.();
     this.unsubscribeGeo?.();
+    this.unsubscribeCompass?.();
     this.unsubscribeMotion = null;
     this.unsubscribeGeo = null;
+    this.unsubscribeCompass = null;
+    this.lastCompassAt = 0;
     this.weather?.dispose();
     this.weather = null;
     this.averager = null;
@@ -265,6 +298,8 @@ export class DriveController {
     this.lastFix = null;
     this.frame.speedMps = null;
     this.frame.gpsAccuracyM = null;
+    this.frame.headingDeg = null;
+    this.frame.headingHeld = false;
     this.frame.g = null;
     this.gTrail.clear();
   }
