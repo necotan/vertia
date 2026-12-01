@@ -14,6 +14,8 @@ import { TOP_BAR_H, TOP_BAR_Y } from "@/lib/drive/renderer/layout";
 import { setDrivePalette, type DriveLabels, type Rect } from "@/lib/drive/renderer/types";
 import { speedUnitOf, useDistanceUnit } from "@/lib/units";
 
+const DIRECTION_KEYS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
+
 export function DriveScreen() {
   const t = useTranslations("drive");
   const tCommon = useTranslations("common");
@@ -37,6 +39,8 @@ export function DriveScreen() {
       gpsWaiting: t("canvas.gpsWaiting"),
       gMagnitude: t("canvas.gMagnitude"),
       gUnit: tUnits("g"),
+      degreeUnit: tUnits("degree"),
+      directions: DIRECTION_KEYS.map((key) => t(`canvas.directions.${key}`)),
     }),
     [t, tUnits, unit],
   );

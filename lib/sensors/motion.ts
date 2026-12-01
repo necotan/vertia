@@ -17,15 +17,31 @@ type DeviceMotionEventConstructor = typeof DeviceMotionEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-/** iOS はユーザー操作の同期処理内で requestPermission を呼ぶ必要があるため、タップハンドラの先頭で他の await より前に呼び出すこと */
+type DeviceOrientationEventConstructor = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
+
+// 方位は補助表示なので、拒否されても計測は止めない
+function requestOrientationPermission(): void {
+  if (typeof DeviceOrientationEvent === "undefined") return;
+  const ctor = DeviceOrientationEvent as DeviceOrientationEventConstructor;
+  if (typeof ctor.requestPermission === "function") ctor.requestPermission().catch(() => undefined);
+}
+
+/**
+ * iOS はユーザー操作の同期処理内で requestPermission を呼ぶ必要があるため、タップハンドラの先頭で他の await より前に呼び出すこと
+ * 方位 (DeviceOrientationEvent) の許可も同時に求める。結果は返さず、方位イベントが届くかどうかで判断する
+ */
 export function requestMotionPermission(): Promise<MotionPermissionResult> {
   if (typeof DeviceMotionEvent === "undefined") return Promise.resolve("unsupported");
   const ctor = DeviceMotionEvent as DeviceMotionEventConstructor;
   if (typeof ctor.requestPermission !== "function") return Promise.resolve("granted");
-  return ctor
+  const result = ctor
     .requestPermission()
     .then((result): MotionPermissionResult => (result === "granted" ? "granted" : "denied"))
     .catch((): MotionPermissionResult => "denied");
+  requestOrientationPermission();
+  return result;
 }
 
 function toSample(event: DeviceMotionEvent): MotionSample | null {

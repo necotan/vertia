@@ -126,9 +126,13 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - Max speed (`drive.canvas.max`)
   - GPS accuracy (`drive.canvas.gpsAccuracy`; `drive.canvas.gpsWaiting` until the first fix)
   - Combined G magnitude (`drive.canvas.gMagnitude`)
+  - Heading: a horizontal compass tape like the ones at the top of FPS game screens, with ticks every 5°, degrees every 15°, and the 8 directions (`drive.canvas.directions.*`, north in the recording color), covering about 35° on each side of the current heading and fading toward both ends. Below the tape, a chevron (the shape of lucide `chevron-up`) marks the center, followed by the current heading in degrees and its 8-point direction.
+    - The heading is the direction the device faces, from its compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iOS), so it follows the device when it turns in place. It is the direction of the back of the device (forward when mounted facing the driver), or of its top edge when the device lies flat. The iOS permission is requested together with the motion permission; denying it does not stop measuring.
+    - When no compass value arrives for 2 s, the GPS course is used instead (`coords.heading`, or the bearing from the previous fix when the device gives none), only at 1 m/s or faster. When the GPS course is unavailable (stopped, GPS lost), the last heading is kept and its value is dimmed. Before the first heading (including while waiting for permission), the tape is drawn in the placeholder color and the value is not drawn.
+    - The compass is magnetic and can be off near magnetic phone mounts or inside the car body.
   - Elapsed recording time (while recording only)
   - Average, median, and max speed are shown only while recording and are cleared when recording stops.
-- Layout: in portrait, speed is above the G-meter; in landscape, speed and the speed statistics are on the left and the G-meter is on the right. Safe-area insets are respected.
+- Layout: the compass tape is at the top center, above the top bar (back link, GPS accuracy, combined G). It starts about 30 px below the safe area, because iOS Safari blurs content just below the status bar. In portrait, speed is above the G-meter; in landscape, speed and the speed statistics are on the left, and the G-meter is on the right. Safe-area insets are respected.
 - Flow and controls:
   - `drive.start` starts measuring: motion permission request, feature detection (see 3), then calibration (`drive.calibrating`).
   - When calibration finishes, `drive.recordStart` and `drive.recalibrate` are available.

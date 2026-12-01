@@ -1,6 +1,7 @@
 import { defaultDistanceUnit, mpsToUnit, type DistanceUnit } from "@/lib/units";
 import { drawGMagnitude } from "./drawGMagnitude";
 import { drawGMeter } from "./drawGMeter";
+import { CompassTape } from "./drawCompass";
 import { drawGpsAccuracy } from "./drawGpsAccuracy";
 import { drawRecordingTime } from "./drawRecordingTime";
 import { drawSpeed } from "./drawSpeed";
@@ -19,6 +20,7 @@ export class DriveRenderer {
   private dpr = 1;
   private layout: DriveLayout | null = null;
   private unit: DistanceUnit = defaultDistanceUnit;
+  private readonly compass = new CompassTape();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -84,6 +86,7 @@ export class DriveRenderer {
     drawRecordingTime(ctx, layout.top, frame.recordingElapsedMs);
     drawGpsAccuracy(ctx, layout.top, frame, this.labels);
     drawGMagnitude(ctx, layout.top, frame.g, this.labels);
+    this.compass.draw(ctx, layout.compass, frame, this.labels);
     drawSpeed(ctx, layout.speed, this.toSpeed(frame.speedMps), this.labels);
     drawGMeter(ctx, layout.gMeter, frame.g, frame.gTrail);
     drawStats(

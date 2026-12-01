@@ -251,7 +251,17 @@
       "max": "MAX",
       "gpsAccuracy": "GPS ±",
       "gpsWaiting": "Acquiring GPS",
-      "gMagnitude": "Total"
+      "gMagnitude": "Total",
+      "directions": {
+        "n": "N",
+        "ne": "NE",
+        "e": "E",
+        "se": "SE",
+        "s": "S",
+        "sw": "SW",
+        "w": "W",
+        "nw": "NW"
+      }
     },
     "wakeLock": {
       "failed": "Could not keep the screen awake",
@@ -301,6 +311,7 @@
     "fahrenheit": "°F",
     "m": "m",
     "g": "G",
+    "degree": "°",
     "percent": "%"
   }
 }

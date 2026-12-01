@@ -251,7 +251,17 @@
       "max": "最高",
       "gpsAccuracy": "GPS誤差",
       "gpsWaiting": "GPS測位中",
-      "gMagnitude": "合成"
+      "gMagnitude": "合成",
+      "directions": {
+        "n": "北",
+        "ne": "北東",
+        "e": "東",
+        "se": "南東",
+        "s": "南",
+        "sw": "南西",
+        "w": "西",
+        "nw": "北西"
+      }
     },
     "wakeLock": {
       "failed": "画面のスリープ防止を有効にできませんでした",
@@ -301,6 +311,7 @@
     "fahrenheit": "°F",
     "m": "m",
     "g": "G",
+    "degree": "°",
     "percent": "%"
   }
 }
