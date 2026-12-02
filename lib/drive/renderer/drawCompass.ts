@@ -58,8 +58,7 @@ export class CompassTape {
       ctx.stroke();
 
       if (tickDeg % DIRECTION_STEP_DEG === 0) {
-        const isNorth = tickDeg === 0;
-        ctx.fillStyle = !known ? COLORS.placeholder : isNorth ? COLORS.recording : COLORS.text;
+        ctx.fillStyle = known ? COLORS.text : COLORS.placeholder;
         ctx.font = `600 ${labelSize}px ${LABEL_FONT}`;
         ctx.fillText(labels.directions[tickDeg / DIRECTION_STEP_DEG] ?? "", x, labelY);
       } else if (major) {
