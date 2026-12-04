@@ -637,7 +637,7 @@ export function ExploredMapScreen() {
       {regionBadge &&
         regionPercent !== null &&
         createPortal(
-          <div className="rounded-xl border border-border bg-background/90 px-3 py-1 text-foreground shadow-sm backdrop-blur-md">
+          <div className="rounded-xl bg-muted px-3 py-1 text-foreground">
             <span className="font-mono text-xl font-bold tabular-nums">
               {format.number(regionPercent, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
             </span>

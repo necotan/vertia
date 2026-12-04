@@ -26,7 +26,7 @@ export function RouteSpeedLegend({
       ref={ref}
       role="img"
       aria-label={t("legend")}
-      className={`pointer-events-none rounded-lg border border-border bg-background/90 px-2.5 pb-1 pt-2 text-foreground backdrop-blur-md ${className}`}
+      className={`pointer-events-none rounded-lg bg-muted px-2.5 pb-1 pt-2 text-foreground ${className}`}
     >
       <div className="flex w-36 overflow-hidden rounded-full">
         {colors.map((color) => (
