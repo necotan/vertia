@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { iconButtonColorClass, iconButtonShapeClass } from "@/components/ui/IconButton";
 import type { GpsPoint } from "@/lib/db/schema";
 import { GPS_ACCURACY_LIMIT_M } from "@/lib/drive/liveStats";
 import {
@@ -620,7 +621,7 @@ export function SessionMap({ points }: { points: GpsPoint[] }) {
                 type="button"
                 aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
                 onClick={isFullscreen ? closeFullscreen : openFullscreen}
-                className={`pointer-events-auto absolute flex size-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-md transition-colors hover:bg-muted ${
+                className={`pointer-events-auto absolute ${iconButtonShapeClass} ${iconButtonColorClass} ${
                   isFullscreen
                     ?
                       "right-[calc(env(safe-area-inset-right)+20px)] top-[calc(env(safe-area-inset-top)+40px)]"
@@ -640,11 +641,8 @@ export function SessionMap({ points }: { points: GpsPoint[] }) {
                 aria-label={t("speedColors.toggle")}
                 aria-pressed={speedColors}
                 onClick={() => saveRouteSpeedColors(!speedColors)}
-                className={`pointer-events-auto absolute flex size-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
-                  speedColors
-                    ?
-                      "border-background bg-foreground/90 text-background hover:bg-foreground/80"
-                    : "border-border bg-background/90 text-foreground hover:bg-muted"
+                className={`pointer-events-auto absolute ${iconButtonShapeClass} ${
+                  speedColors ? "bg-foreground text-background" : iconButtonColorClass
                 } ${
                   isFullscreen
                     ? "right-[calc(env(safe-area-inset-right)+20px)] top-[calc(env(safe-area-inset-top)+144px)]"
@@ -670,7 +668,7 @@ export function SessionMap({ points }: { points: GpsPoint[] }) {
                   aria-label={t("styles.open")}
                   aria-expanded={styleSheetOpen}
                   onClick={openStyleSheet}
-                  className="pointer-events-auto absolute right-[calc(env(safe-area-inset-right)+20px)] top-[calc(env(safe-area-inset-top)+92px)] flex size-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-md transition-colors hover:bg-muted"
+                  className={`pointer-events-auto absolute right-[calc(env(safe-area-inset-right)+20px)] top-[calc(env(safe-area-inset-top)+92px)] ${iconButtonShapeClass} ${iconButtonColorClass}`}
                 >
                   <Layers className="size-5" />
                 </button>
