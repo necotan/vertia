@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import { SessionsEmptyState } from "@/components/sessions/SessionsEmptyState";
 import { MapStylePicker } from "@/components/sessions/MapStylePicker";
 import { BackLink } from "@/components/ui/BackLink";
+import { iconButtonColorClass, iconButtonShapeClass } from "@/components/ui/IconButton";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { db, type DriveSession, type SessionCells } from "@/lib/db/schema";
 import { recoverInterruptedSessions } from "@/lib/db/sessionRepository";
@@ -66,8 +67,7 @@ const EXPLORED_COLORS = {
 
 const STYLE_SHEET_HISTORY_KEY = "vertiaExploredMapStyleSheet";
 
-const MAP_BUTTON_CLASS =
-  "pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+40px)] flex size-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-md transition-colors hover:bg-muted";
+const MAP_BUTTON_CLASS = `pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+40px)] ${iconButtonShapeClass} ${iconButtonColorClass}`;
 
 type StyleSpecification = Parameters<TransformStyleFunction>[1];
 type LayerSpecification = StyleSpecification["layers"][number];
