@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OverlayContainerContext } from "@/components/ui/OverlayContainer";
 import { ToastProvider } from "@/components/ui/Toast";
 import { BottomNav } from "./BottomNav";
+import { LaunchDisclaimer } from "./LaunchDisclaimer";
 
 // iOS のホーム画面アプリでは fixed の要素が起動直後や画面遷移のあとにずれるため、画面全体の枠の中に absolute で配置し、スクロールも枠の中で行う
 export function AppShell({ children }: { children: ReactNode }) {
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="min-h-[calc(100%+1px)]">{children}</div>
           </div>
           <BottomNav />
+          <LaunchDisclaimer />
         </ToastProvider>
       </OverlayContainerContext>
     </div>

@@ -34,7 +34,7 @@ A web app (PWA) that displays speed and G-force in real time using the GPS and m
 - The app is designed for this usage. Compliance with traffic laws is the driver's responsibility (see the Disclaimer in README.md).
 - Driving analysis on race circuits is also kept in view as a use case.
 
-In-app notice: the app does not show a legal or safety notice. The only related text is `drive.startHint`, shown on the drive screen before measuring starts. Whether to add a notice is listed in 9.
+In-app notice: on every launch, a full-screen safety notice (`LaunchDisclaimer`, keys under `disclaimer`) covers the app until the user taps `disclaimer.accept`. It is part of the launch sequence: it fits on one screen and does not scroll. It summarizes the Disclaimer in README.md (no operation while driving, values are estimates, traffic laws, use at your own risk) and states that using the app means agreeing to it. It cannot be dismissed with Escape or by tapping outside. The dismissal is kept only in memory, so it is not shown again on in-app navigation but is shown again after the page reloads or the app restarts; nothing is stored. The drive screen also shows `drive.startHint` before measuring starts.
 
 ## 3. Supported Devices
 
@@ -261,7 +261,6 @@ Implementation details (`public/sw.js`, `components/pwa/ServiceWorkerRegister.ts
 
 ## 9. Open Questions
 
-- Whether to show a legal or safety notice in the app (currently only `drive.startHint`), and its content and placement.
 - Motion sampling rate: whether to verify or warn when the device delivers fewer than 50 samples per second.
 - Storage capacity: upper limit, whether to request persistent storage (`navigator.storage.persist()`), and the behavior when the quota is exceeded.
 - Long recordings: maximum recording duration, and whether to split or limit sessions.
