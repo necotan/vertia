@@ -313,5 +313,16 @@
     "g": "G",
     "degree": "°",
     "percent": "%"
+  },
+  "disclaimer": {
+    "heading": "DISCLAIMER",
+    "items": {
+      "driving": "Look at or touch the screen only while stopped. Mount the device where it does not block your view or interfere with driving.",
+      "accuracy": "Speed, G-force, and distance are estimated from GPS and sensors and contain errors. Do not use them in place of the vehicle's speedometer.",
+      "laws": "Following traffic laws and driving safely are the driver's responsibility.",
+      "liability": "This app is provided as is. To the extent permitted by law, the developer is not liable for accidents or damages arising from its use."
+    },
+    "consent": "By using this app, you agree to the terms above.",
+    "accept": "Agree and continue"
   }
 }
