@@ -70,7 +70,8 @@ function speedBand(speedInUnit: number, thresholds: readonly number[]): number {
   return thresholds.filter((threshold) => speedInUnit >= threshold).length;
 }
 
-function smoothSpeeds(speeds: (number | null)[]): number[] {
+/** 入力と同じ長さの配列を返す。前後に速度のない点は直前の値（先頭では最初の速度）で埋める */
+export function smoothSpeeds(speeds: (number | null)[]): number[] {
   let fallback = speeds.find((speed) => speed !== null) ?? 0;
   return speeds.map((_, index) => {
     const window = speeds

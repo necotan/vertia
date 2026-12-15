@@ -87,6 +87,13 @@
         "empty": "速度の記録がありません",
         "speed": "速度"
       },
+      "speedDistribution": {
+        "title": "速度の分布",
+        "below": "< {max} {unit}",
+        "between": "{min}-{max} {unit}",
+        "above": "≥ {min} {unit}",
+        "percent": "{value}%"
+      },
       "export": {
         "button": "エクスポート",
         "exporting": "書き出し中…",
