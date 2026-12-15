@@ -159,6 +159,11 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - Fullscreen view and cooperative gestures (`sessions.detail.map.gesture*`).
   - When offline, `sessions.detail.map.offline` is shown instead of the map. When the session has no GPS points, `sessions.detail.map.noPoints` is shown.
 - Speed chart: built from GPS points with accuracy of 50 m or better, averaged down to at most 600 points.
+- Speed distribution (`sessions.detail.speedDistribution.title`): the share of driving time spent in each of 4 speed bands, shown as a bar and a 2 x 2 legend with whole percentages that add up to 100.
+  - Speeds are taken from GPS points with accuracy of 50 m or better and smoothed the same way as the speed-colored route; the time between two points counts toward the band of their average speed. Gaps over 5 s between points are not counted. Time spent stopped falls in the lowest band.
+  - The bands change per session: the step is the session's top speed divided by 4, rounded to 10 km/h (`km`) or 5 mph (`mi`), at least one rounding unit. The bands are `< step`, `step-2 x step`, `2 x step-3 x step`, and `>= 3 x step`.
+  - Colors are entries 0, 3, 6, and 9 of the map speed palette (7.5).
+  - Not shown when no speed can be computed.
 - Weather: the weather, temperature, and wind speed at the start of recording (shown only when the session has weather).
   - Weather is shown only on the session detail screen. It is not shown on the drive screen or on session cards.
   - The attribution `weather.attribution` (linked to Open-Meteo.com) is shown at the right end of the weather heading row, because Open-Meteo's licence requires a link next to where its data (CC BY 4.0) is displayed.

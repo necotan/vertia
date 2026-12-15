@@ -28,6 +28,7 @@ import {
 import { weatherCodeKey } from "@/lib/weather/weatherCode";
 import { SessionMap } from "./SessionMap";
 import { SpeedChart } from "./SpeedChart";
+import { SpeedDistribution } from "./SpeedDistribution";
 
 type StatItem = { label: string; value: string; unit?: string; text?: boolean };
 
@@ -244,6 +245,7 @@ export function SessionDetailScreen() {
         <>
           <SessionMap points={points} />
           <SpeedChart points={points} startedAt={session.startedAt} />
+          <SpeedDistribution points={points} />
         </>
       )}
       {session && !session.summary && (

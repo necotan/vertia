@@ -87,6 +87,13 @@
         "empty": "No speed data was recorded",
         "speed": "Speed"
       },
+      "speedDistribution": {
+        "title": "Speed distribution",
+        "below": "< {max} {unit}",
+        "between": "{min}-{max} {unit}",
+        "above": "≥ {min} {unit}",
+        "percent": "{value}%"
+      },
       "export": {
         "button": "Export",
         "exporting": "Exporting…",
