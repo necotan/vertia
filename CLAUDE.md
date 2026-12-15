@@ -110,6 +110,7 @@ The specs are the source of truth for what to build; read the relevant section b
 - Line 1: `<prefix>: <summary in English>`.
 - The body is optional. For a small change that line 1 fully describes, write line 1 only. Otherwise add a blank line and 1 to about 4 Japanese bullets; do not pad to reach 4.
 - Bullets name the concrete files, components, or storage keys changed and how. Do not explain causes or background unless the user asks.
+- End each bullet with a noun for the change, such as 追加, 変更, 更新, 削除, 移動 (e.g. `〜を追加`, `〜に変更`, `〜の場所を更新`). Do not end with a verb form (`〜した`, `〜する`, `〜を描く`) or a bare verb stem (`〜で振り分け`, `〜を切り替え`).
 
 ```
 update: enlarge region name on explored map
@@ -119,7 +120,7 @@ update: enlarge region name on explored map
 update: open explored map at last position or latest drive's prefecture
 
 - lib/exploredMapView.ts を追加し、地図の中心と縮尺を vertia.exploredMapView に保存、復元
-- 保存位置がない場合は最新セッションのセルとその県の陸地の範囲に合わせて表示する
+- 保存位置がない場合に、最新セッションのセルとその県の陸地の範囲で開く処理を追加
 - lib/regions.ts に地点を含む陸地だけの範囲を返す regionPartBoundsAt を追加
 - requirements.md 7.6 と data-model.md §4 に初期表示と localStorage キーを追記
 ```
