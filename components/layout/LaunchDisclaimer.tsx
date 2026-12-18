@@ -28,7 +28,7 @@ export function LaunchDisclaimer() {
             {t("heading")}
           </DialogPrimitive.Title>
           {/* 1画面に収める必要があるため、iPhone SE など背の低い画面では行間を詰める */}
-          <ol className="list-inside list-decimal space-y-3 text-sm leading-6 marker:tabular-nums [@media(min-height:740px)]:space-y-4 [@media(min-height:740px)]:leading-7">
+          <ol className="list-inside list-decimal space-y-4 text-sm leading-6 marker:tabular-nums [@media(min-height:740px)]:space-y-6 [@media(min-height:740px)]:leading-7">
             {ITEMS.map((key) => (
               <li key={key}>
                 {t(`items.${key}`)}
