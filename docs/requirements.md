@@ -80,6 +80,7 @@ Feature detection (`lib/sensors/capabilities.ts`, `DriveController`):
 
 - Sessions are stored **only locally in IndexedDB**. There is no cloud sync, no server-side database, and no authentication.
 - Viewing on other devices such as a PC is done with export/import (writing a session file and loading it manually). See `data-model.md` §2.
+- All sessions and settings can be written to one backup file and loaded back from the settings screen (§7.5, `data-model.md` §2.1). On iOS, removing the Home Screen app deletes its data, so this is the way to keep data across reinstalling or changing devices.
 - Recording is started and stopped **manually only** (automatic detection by speed thresholds or similar is not adopted).
 - The app communicates with exactly two external services. Session data (GPS points, motion chunks) is never sent.
   - OpenFreeMap: map styles and tiles, only on the session detail and map screens. Tile requests reveal the displayed area at tile precision; coordinate rounding does not apply to them.
@@ -200,6 +201,10 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
 
 - The distance unit also switches the other units: `km` -> km/h, °C, m/s for wind; `mi` -> mph, °F, mph for wind. Values are stored in SI units and converted for display.
 - Absolute speed thresholds: `km` 20, 40, ..., 180 km/h; `mi` 10, 20, 30, 40, 50, 60, 75, 90, 110 mph.
+- Data section (`settings.data.*`), below the settings: a note that removing the app deletes the data (`settings.data.description`), and two buttons.
+  - Export all (`settings.data.export.button`): writes the backup file and shows `done/total` sessions while writing. A failure shows `settings.data.export.failed`.
+  - Import (`settings.data.import.button`): accepts `.gz` files (a backup file or a single session file) and shows progress while reading. The result is shown as text below the buttons (`settings.data.import.result.*`); a rejected file shows `settings.data.import.errors.*` as a toast.
+  - Without `CompressionStream` / `DecompressionStream`, `settings.data.unsupported` is shown instead of the buttons.
 
 ### 7.6 Map Screen
 

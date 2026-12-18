@@ -238,6 +238,34 @@
     "speedScaleOptions": {
       "relative": "Top speed of drive",
       "absolute": "Fixed speeds"
+    },
+    "data": {
+      "title": "Data",
+      "description": "Your drives and settings are stored only in this app on this device. Removing the app from your Home Screen deletes this data as well. Before removing the app or switching devices, use “Export all” to save a backup file.",
+      "unsupported": "This browser can't export or import data",
+      "export": {
+        "button": "Export all",
+        "exporting": "Exporting…",
+        "exportingProgress": "Exporting… {done}/{total}",
+        "failed": "Couldn't export your data"
+      },
+      "import": {
+        "button": "Import",
+        "importing": "Importing…",
+        "importingProgress": "Importing… {done}/{total}",
+        "result": {
+          "imported": "Imported {count, plural, one {# drive} other {# drives}}.",
+          "skipped": "Skipped {count, plural, one {# drive} other {# drives}} already on this device.",
+          "invalid": "{count, plural, one {# drive} other {# drives}} couldn't be read and {count, plural, one {was} other {were}} not imported.",
+          "settings": "Restored your settings.",
+          "corrupt": "Part of the file couldn't be read, so the rest wasn't imported.",
+          "writeFailed": "Saving failed, so the import stopped partway."
+        },
+        "errors": {
+          "unsupported": "This browser can't import files",
+          "invalid": "This isn't a valid Vertia backup file"
+        }
+      }
     }
   },
   "languageOptions": {

@@ -5,9 +5,9 @@ import { useTheme } from "next-themes";
 import { locales, saveLocale } from "@/lib/i18n/config";
 import { saveSpeedPalette, saveSpeedScale, useSpeedPalette, useSpeedScale } from "@/lib/routeColorMode";
 import { SPEED_PALETTES, speedPaletteIds, speedScaleIds } from "@/lib/routeSpeed";
+import { themes } from "@/lib/theme";
 import { distanceUnits, saveDistanceUnit, useDistanceUnit } from "@/lib/units";
-
-const themes = ["system", "light", "dark"] as const;
+import { BackupSection } from "./BackupSection";
 
 type Option = { value: string; label: string; colors?: readonly string[] };
 
@@ -119,6 +119,8 @@ export function SettingsScreen() {
           if (next) saveSpeedScale(next);
         }}
       />
+
+      <BackupSection />
     </main>
   );
 }
