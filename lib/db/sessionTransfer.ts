@@ -11,7 +11,7 @@ import {
   type Vec3,
 } from "./schema";
 
-const FILE_FORMAT = "vertia-session";
+export const FILE_FORMAT = "vertia-session";
 const FILE_VERSION = 3;
 const SUPPORTED_FILE_VERSIONS: readonly number[] = [1, 2, 3];
 
@@ -30,13 +30,19 @@ interface EncodedMotionChunk {
   rg: string | null;
 }
 
-interface SessionFile {
+export interface SessionFile {
   format: typeof FILE_FORMAT;
   version: typeof FILE_VERSION;
   exportedAt: number;
   session: DriveSession;
   gpsPoints: Omit<GpsPoint, "id" | "sessionId">[];
   motionChunks: EncodedMotionChunk[];
+}
+
+export interface ParsedSessionFile {
+  session: DriveSession;
+  gpsPoints: GpsPoint[];
+  motionChunks: MotionChunk[];
 }
 
 export type ImportResult =
@@ -48,11 +54,22 @@ export function isTransferSupported(): boolean {
 }
 
 export async function exportSessionFile(sessionId: string): Promise<{ blob: Blob; filename: string }> {
+  const file = await buildSessionFile(sessionId);
+  const json = new Blob([JSON.stringify(file)], { type: "application/json" });
+  const blob = await new Response(json.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+  return {
+    blob: new Blob([blob], { type: "application/gzip" }),
+    filename: `vertia-${formatFileDate(file.session.startedAt)}.json.gz`,
+  };
+}
+
+/** セッションファイルの中身。一括バックアップでも1行に1つずつ同じ形で書く */
+export async function buildSessionFile(sessionId: string): Promise<SessionFile> {
   const session = await db.sessions.get(sessionId);
   if (!session) throw new Error(`Session not found: ${sessionId}`);
   const [points, chunks] = await Promise.all([getSessionGpsPoints(sessionId), getSessionMotionChunks(sessionId)]);
 
-  const file: SessionFile = {
+  return {
     format: FILE_FORMAT,
     version: FILE_VERSION,
     exportedAt: Date.now(),
@@ -83,10 +100,6 @@ export async function exportSessionFile(sessionId: string): Promise<{ blob: Blob
       rg: chunk.rg && encodeFloat32(chunk.rg),
     })),
   };
-
-  const json = new Blob([JSON.stringify(file)], { type: "application/json" });
-  const blob = await new Response(json.stream().pipeThrough(new CompressionStream("gzip"))).blob();
-  return { blob: new Blob([blob], { type: "application/gzip" }), filename: `vertia-${formatFileDate(session.startedAt)}.json.gz` };
 }
 
 export async function importSessionFile(file: File): Promise<ImportResult> {
@@ -102,20 +115,24 @@ export async function importSessionFile(file: File): Promise<ImportResult> {
 
   const data = parseSessionFile(parsed);
   if (!data) return { ok: false, reason: "invalid" };
-  const { session, gpsPoints, motionChunks } = data;
 
   try {
-    const duplicate = await db.transaction("rw", db.sessions, db.gpsPoints, db.motionChunks, async () => {
-      if (await db.sessions.get(session.id)) return true;
-      await db.sessions.add(session);
-      if (gpsPoints.length > 0) await db.gpsPoints.bulkAdd(gpsPoints);
-      if (motionChunks.length > 0) await db.motionChunks.bulkAdd(motionChunks);
-      return false;
-    });
-    return duplicate ? { ok: false, reason: "duplicate" } : { ok: true, sessionId: session.id };
+    const added = await addParsedSession(data);
+    return added ? { ok: true, sessionId: data.session.id } : { ok: false, reason: "duplicate" };
   } catch {
     return { ok: false, reason: "failed" };
   }
+}
+
+/** 同じ id のセッションがすでにあれば何も書かずに false を返す。書き込みに失敗すると例外を投げる */
+export async function addParsedSession({ session, gpsPoints, motionChunks }: ParsedSessionFile): Promise<boolean> {
+  return db.transaction("rw", db.sessions, db.gpsPoints, db.motionChunks, async () => {
+    if (await db.sessions.get(session.id)) return false;
+    await db.sessions.add(session);
+    if (gpsPoints.length > 0) await db.gpsPoints.bulkAdd(gpsPoints);
+    if (motionChunks.length > 0) await db.motionChunks.bulkAdd(motionChunks);
+    return true;
+  });
 }
 
 export function formatFileDate(time: number): string {
@@ -176,9 +193,8 @@ const WEATHER_KEYS = [
   "lng",
 ] as const satisfies readonly (keyof SessionWeather)[];
 
-function parseSessionFile(
-  value: unknown,
-): { session: DriveSession; gpsPoints: GpsPoint[]; motionChunks: MotionChunk[] } | null {
+/** 中身をすべて検証し、1つでも壊れていれば null を返す */
+export function parseSessionFile(value: unknown): ParsedSessionFile | null {
   if (!isObject(value) || value.format !== FILE_FORMAT) return null;
   if (!isNumber(value.version) || !SUPPORTED_FILE_VERSIONS.includes(value.version)) return null;
   const session = parseSession(value.session);

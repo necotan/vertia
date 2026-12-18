@@ -78,6 +78,28 @@ Import (`lib/db/sessionTransfer.ts`):
 - A missing `weather` (version 1 files) or `calibration.forward` is read as `null`. A `session.schemaVersion` newer than the app's is rejected.
 - Results map to `sessions.import.errors.*`: `unsupported` (no compression streams), `invalid` (not a valid session file), `duplicate` (a session with the same `id` already exists), `failed` (write error).
 
+### 2.1 Backup File
+
+All sessions and the local settings in one file, written and read from the settings screen (`requirements.md` §7.5, `lib/db/backupTransfer.ts`).
+
+- Filename `vertia-backup-YYYYMMDD-HHmm.json.gz` (local export time). Content: gzip-compressed NDJSON, one JSON object per line. A whole device of motion data does not fit in one JSON string, so each line holds one session and is built and read one at a time.
+- Line 1 is the header; every following line is one session in the session file format of §2 (`format: "vertia-session"`), oldest first.
+
+| Header field | Content |
+|---|---|
+| `format` | `"vertia-backup"` |
+| `version` | `1` (written). Version 1 is accepted on import. |
+| `exportedAt` | Epoch ms |
+| `sessionCount` | Number of session lines. Used only for the progress display. |
+| `settings` | The values of the keys in §4 and the next-themes `theme` key, as the raw strings stored in localStorage. Keys with no stored value are left out. |
+
+Import:
+
+- Sessions are added; nothing on the device is deleted. A session whose `id` already exists is skipped. Each session is validated as in §2 and written in its own transaction, so a broken line is counted and skipped, and sessions written before a failure stay.
+- A single session file is also accepted (it is one line without a newline) and imported as one session.
+- Settings are restored after the sessions, each through the module that owns it; an invalid value is ignored. `vertia.exploredMapView` and `vertia.shareCard` are written back as is, because they are validated whenever they are read.
+- Result (`settings.data.import.*`): counts of imported, skipped (`id` exists), and invalid sessions, and whether the import stopped early because the rest of the file could not be read (`corrupt`) or a write failed (`writeFailed`). The file is rejected as a whole only for `unsupported` (no compression streams) and `invalid` (the first line is neither a backup header nor a session file).
+
 ## 3. Weather Data
 
 - Stored fields (`SessionWeather`): `observedAt` (observation time from the API, epoch ms), `weatherCode` (WMO code), `temperatureC`, `windSpeedMps`, `lat` / `lng` (the rounded coordinates used for the request).
@@ -99,7 +121,7 @@ Import (`lib/db/sessionTransfer.ts`):
 | `vertia.speedScale` | `relative`, `absolute` |
 | `vertia.shareCard` | JSON `{ "items": { "<item>": boolean }, "placements": { "route": Placement, "info": Placement }, "routeLabels": boolean, "color": "#ffffff" \| "#000000" }`, where `Placement` is `{ "position": "topLeft" \| "topRight" \| "bottomLeft" \| "bottomRight" \| "free", "free": { "x": number, "y": number }, "scale": number }`: the share card options (`requirements.md` §7.7). `free` is the block position as a fraction (0-1) of the range it can move within; `scale` is the size relative to the default (0.6-1.6). Invalid or missing fields fall back to their defaults. The photo is not stored |
 
-The theme is stored by next-themes with its default key. Settings are per device and are not included in session files.
+The theme is stored by next-themes with its default key. Settings are per device and are not included in session files; the backup file (§2.1) includes them.
 
 ## 5. Changing the Data Format
 
@@ -109,5 +131,7 @@ Sessions already stored on devices and session files already exported must keep 
 2. Increase `SESSION_SCHEMA_VERSION`; new sessions record it in `schemaVersion`.
 3. `lib/db/sessionTransfer.ts`: increase `FILE_VERSION` and add it to `SUPPORTED_FILE_VERSIONS`, keeping every older version. When an older file lacks the field, read it as `null` or its default.
 4. Update the version history in 1 and the `version` row in 2.
+
+A new localStorage key also goes into `SETTING_KEYS` and `restoreSettings` in `lib/settingsBackup.ts`, and into the list in §4.
 
 An app older than the data rejects it (`schemaVersion` or file `version` newer than it supports) instead of misreading it.

@@ -238,6 +238,34 @@
     "speedScaleOptions": {
       "relative": "記録の最高速度",
       "absolute": "固定の速度"
+    },
+    "data": {
+      "title": "データ",
+      "description": "記録と設定は、この端末のアプリ内にのみ保存されています。ホーム画面からアプリを削除すると、データも削除されます。アプリの削除や機種変更の前に、「すべてエクスポート」でファイルを保存してください。",
+      "unsupported": "このブラウザはデータの書き出しと取り込みに対応していません",
+      "export": {
+        "button": "すべてエクスポート",
+        "exporting": "書き出し中…",
+        "exportingProgress": "書き出し中… {done}/{total}",
+        "failed": "データを書き出せませんでした"
+      },
+      "import": {
+        "button": "インポート",
+        "importing": "取り込み中…",
+        "importingProgress": "取り込み中… {done}/{total}",
+        "result": {
+          "imported": "{count}件の記録を取り込みました。",
+          "skipped": "取り込み済みの{count}件はスキップしました。",
+          "invalid": "{count}件は読み込めなかったため取り込みませんでした。",
+          "settings": "設定を復元しました。",
+          "corrupt": "ファイルの途中から読み込めなかったため、残りは取り込めませんでした。",
+          "writeFailed": "保存に失敗したため、途中で取り込みを止めました。"
+        },
+        "errors": {
+          "unsupported": "このブラウザはファイルの取り込みに対応していません",
+          "invalid": "Vertia のバックアップファイルとして読み込めませんでした"
+        }
+      }
     }
   },
   "languageOptions": {
