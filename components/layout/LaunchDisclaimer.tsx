@@ -24,12 +24,11 @@ export function LaunchDisclaimer() {
       >
         {/* iOS 26 は上端から約30pxの文字をぼかすため、上の余白をほかの画面と同じだけ取る */}
         <div className="mx-auto flex h-full w-full max-w-md flex-col justify-center gap-6 px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+2.5rem)]">
-          {/* letter-spacing は最後の文字の後ろにも付き中央からずれるため、同じ幅を左に足す */}
-          <DialogPrimitive.Title className="pl-[0.08em] text-center text-[min(12vw,3.5rem)] font-black leading-none tracking-[0.08em]">
+          <DialogPrimitive.Title className="text-center text-4xl font-black leading-none">
             {t("heading")}
           </DialogPrimitive.Title>
           {/* 1画面に収める必要があるため、iPhone SE など背の低い画面では行間を詰める */}
-          <ol className="list-inside list-decimal space-y-3 text-sm leading-6 marker:tabular-nums [@media(min-height:740px)]:space-y-4 [@media(min-height:740px)]:leading-7">
+          <ol className="list-inside list-decimal space-y-4 text-sm leading-6 marker:tabular-nums [@media(min-height:740px)]:space-y-6 [@media(min-height:740px)]:leading-7">
             {ITEMS.map((key) => (
               <li key={key}>
                 {t(`items.${key}`)}
