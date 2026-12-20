@@ -223,7 +223,7 @@ Shows every area the user has driven, as hexagonal H3 cells on a fullscreen map.
   - Names: Japanese shows the N03 name (沼津市, 静岡県); English shows the romanized name without its type (Numazu, Shizuoka). The attribution `map.regions.attribution` is added to the map attribution.
 - Layout: the same as the session detail map in fullscreen, without the speed colors. A back button (`common.back`, to `/`) is at the top left and `map.styles.open` at the top right. The bottom navigation is hidden.
 - Map style: the same styles and saved choice as the session detail screen (7.2). Gestures are not cooperative (one finger moves the map).
-- When there are no target sessions, the empty state (`sessions.empty.*`) is shown with `sessions.empty.action`. When offline, `map.offline` is shown.
+- The map is shown even when there are no target sessions (with no cells, it shows Japan). When offline, `map.offline` is shown.
 
 ### 7.7 Share Card Screen
 

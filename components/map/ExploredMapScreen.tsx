@@ -15,7 +15,6 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SessionsEmptyState } from "@/components/sessions/SessionsEmptyState";
 import { MapStylePicker } from "@/components/sessions/MapStylePicker";
 import { BackLink } from "@/components/ui/BackLink";
 import { iconButtonColorClass, iconButtonShapeClass } from "@/components/ui/IconButton";
@@ -207,7 +206,7 @@ export function ExploredMapScreen() {
       if (!latest || session.startedAt > latest.startedAt) latest = session;
     }
     const latestCells = latest ? (cached.get(latest.id) ?? []) : [];
-    return { sessionCount: targets.length, pending, cells: [...cells], latestCells };
+    return { pending, cells: [...cells], latestCells };
   }, [data, failedIds]);
 
   // 保存するとライブクエリが更新され、次のセッションに進む
@@ -259,8 +258,7 @@ export function ExploredMapScreen() {
   const theme = resolvedTheme === undefined ? undefined : resolvedTheme === "dark" ? "dark" : "light";
   const activeStyle: MapStyleId | undefined = theme === undefined ? undefined : (savedStyle ?? themeMapStyle(theme));
   const mapPalette = activeStyle === undefined ? "" : MAP_STYLES[activeStyle].dark ? "dark" : "light";
-  const noSessions = explored !== null && explored.sessionCount === 0;
-  const mapLayout = !noSessions && online;
+  const mapLayout = online;
   const mapVisible = mapLayout && explored !== null && activeStyle !== undefined;
 
   // 値が変わるたびに地図を作り直さないよう、ref で最新の値を参照する
@@ -554,13 +552,9 @@ export function ExploredMapScreen() {
           </div>
           <h1 className="text-2xl font-bold">{t("title")}</h1>
         </div>
-        {noSessions ? (
-          <SessionsEmptyState />
-        ) : (
-          <p className="flex flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
-            {t("offline")}
-          </p>
-        )}
+        <p className="flex flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
+          {t("offline")}
+        </p>
       </main>
     );
   }
