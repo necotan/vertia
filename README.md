@@ -153,7 +153,7 @@ git config core.hooksPath .githooks
 ```
 
 ### About the MapLibre Worker
-Turbopack can't resolve the Worker URL of MapLibre GL JS v6. So the Worker and its shared chunk are copied to `public/maplibre/` and served from there, and that URL is passed to `setWorkerUrl`. `public/maplibre/` is in `.gitignore`.
+Turbopack can't resolve the Worker URL of MapLibre GL JS v6. So the Worker is copied to `public/maplibre/` and served from there, and that URL is passed to `setWorkerUrl`. `public/maplibre/` is in `.gitignore`.
 
 ### Updating the Icons
 Replace `assets/vertia-icon.png` and run `npm run generate:icons` to regenerate the following files with a white background.
