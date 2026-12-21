@@ -7,8 +7,8 @@ import { createCalibration, GForceLowPass, toGForce, type GForce } from "./gForc
 export const GPS_ACCURACY_LIMIT_M = 50;
 /** 中央値速度はこの速度以上の点のみを対象にする */
 export const MEDIAN_MIN_SPEED_MPS = 5 / 3.6;
-// 停車中のGPSの揺らぎで距離が増えないようにするための閾値
-const STATIONARY_SPEED_MPS = 0.5;
+/** 停車中のGPSの揺らぎで距離や走行時間が増えないよう、この速度未満は停車とみなす */
+export const STATIONARY_SPEED_MPS = 0.5;
 export const G_DISPLAY_TIME_CONSTANT_MS = 150;
 
 type SpeedFix = Pick<GeoFix, "t" | "lat" | "lng" | "speed">;

@@ -45,6 +45,7 @@
       },
       "distance": "距離",
       "duration": "時間",
+      "movingTime": "走行時間",
       "avgSpeed": "平均",
       "medianSpeed": "中央値",
       "maxSpeed": "最高",
@@ -121,7 +122,7 @@
         "place": "場所",
         "weather": "天気・気温",
         "distance": "距離",
-        "duration": "走行時間",
+        "duration": "時間",
         "speed": "速度",
         "gForce": "加速度（G）"
       },

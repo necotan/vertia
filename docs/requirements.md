@@ -169,7 +169,10 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - Weather is shown only on the session detail screen. It is not shown on the drive screen or on session cards.
   - The attribution `weather.attribution` (linked to Open-Meteo.com) is shown at the right end of the weather heading row, because Open-Meteo's licence requires a link next to where its data (CC BY 4.0) is displayed.
 - Summary:
-  - Overview: distance, duration
+  - Overview: distance, duration, moving time
+    - Moving time (`sessions.detail.movingTime`) is the duration without the time spent stopped. It is computed from the stored GPS points when the screen opens and is not part of `SessionSummary`, so sessions recorded before this item was added also show it.
+    - It uses GPS points with accuracy of 50 m or better. The time between two points counts when the speed at the later point is 0.5 m/s or faster. For gaps over 5 s (for example, in a tunnel), the distance between the two points divided by the time is used instead, so a tunnel counts as moving and a stop without GPS does not.
+    - Not shown when the session has fewer than two usable GPS points.
   - Speed: average, median, max
   - G-force: max, max lateral, max longitudinal
   - When the session has no summary yet (still recording), `sessions.detail.noSummary` is shown. When the ID is unknown, `sessions.detail.notFound` is shown.
@@ -299,7 +302,7 @@ After an error, measuring can be restarted with `drive.start`. On iOS, the motio
 
 - If position is unavailable before the first fix, `drive.errors.geolocationUnavailable` is shown and measuring continues; the error clears when a fix arrives.
 - If no fix arrives for 5 s, the speed and GPS accuracy displays return to their placeholder state.
-- GPS points with accuracy worse than 50 m are still stored, but are excluded from distance, average/median/max speed, the map route, and the speed chart. The live speed display does not apply this filter.
+- GPS points with accuracy worse than 50 m are still stored, but are excluded from distance, average/median/max speed, moving time, the map route, and the speed chart. The live speed display does not apply this filter.
 - Distance is not added while speed is below 0.5 m/s, so that GPS jitter while stopped does not add distance. Median speed uses only points at 5 km/h or faster.
 
 ### 11.3 Drive Screen Update Rate

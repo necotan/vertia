@@ -45,6 +45,7 @@
       },
       "distance": "Distance",
       "duration": "Duration",
+      "movingTime": "Moving time",
       "avgSpeed": "Average",
       "medianSpeed": "Median",
       "maxSpeed": "Top",

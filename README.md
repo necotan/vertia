@@ -35,7 +35,7 @@ The drive screen centers on a speed readout and a circular G meter, alongside av
 
 You start and stop recording manually. GPS is saved at the rate the device reports (about 1Hz), and acceleration and angular velocity at 50-60Hz without downsampling. If the app is closed during a recording, it recovers the next time you open it by recomputing the stats from the saved data.
 
-After a drive, each recording shows a map of the route and a chart of speed over time. Distance, duration, speed, and G stats, along with the weather when recording started, appear on the same screen. You can export a recording as gzip-compressed JSON (`vertia-YYYYMMDD-HHmm.json.gz`) and import it on another device.
+After a drive, each recording shows a map of the route and a chart of speed over time. Distance, duration, moving time, speed, and G stats, along with the weather when recording started, appear on the same screen. You can export a recording as gzip-compressed JSON (`vertia-YYYYMMDD-HHmm.json.gz`) and import it on another device.
 
 The map screen paints every place you have driven through across all recordings as hexagonal areas (H3).
 
