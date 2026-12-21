@@ -4,16 +4,17 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ImagePlus, Share, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { BackLink } from "@/components/ui/BackLink";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IconButton } from "@/components/ui/IconButton";
 import { useToast } from "@/components/ui/Toast";
-import { db, type DriveSession, type SessionSummary, type SessionWeather } from "@/lib/db/schema";
+import { db, type DriveSession, type GpsPoint, type SessionSummary, type SessionWeather } from "@/lib/db/schema";
 import { deleteSession, getSessionGpsPoints } from "@/lib/db/sessionRepository";
 import { exportSessionFile, isTransferSupported } from "@/lib/db/sessionTransfer";
 import { downloadBlob } from "@/lib/download";
 import { formatDuration } from "@/lib/format";
+import { computeMovingTimeMs } from "@/lib/movingTime";
 import { setPendingShareImage } from "@/lib/shareCard/pendingImage";
 import {
   celsiusToUnit,
@@ -103,7 +104,7 @@ function WeatherSection({ weather }: { weather: SessionWeather }) {
   );
 }
 
-function SummarySections({ summary }: { summary: SessionSummary }) {
+function SummarySections({ summary, points }: { summary: SessionSummary; points: GpsPoint[] | undefined }) {
   const t = useTranslations("sessions.detail");
   const tUnits = useTranslations("units");
   const format = useFormatter();
@@ -111,6 +112,7 @@ function SummarySections({ summary }: { summary: SessionSummary }) {
   const speedUnit = tUnits(speedUnitOf[unit]);
   const speed = (mps: number) => String(Math.round(mpsToUnit(mps, unit)));
   const g = (value: number) => format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const movingTimeMs = useMemo(() => (points ? computeMovingTimeMs(points) : null), [points]);
 
   return (
     <>
@@ -123,6 +125,10 @@ function SummarySections({ summary }: { summary: SessionSummary }) {
             unit: tUnits(unit),
           },
           { label: t("duration"), value: formatDuration(summary.durationMs) },
+          // 最初の測位時刻は記録開始より少し前のことがあるため、時間を超えないようにする
+          ...(movingTimeMs === null
+            ? []
+            : [{ label: t("movingTime"), value: formatDuration(Math.min(movingTimeMs, summary.durationMs)) }]),
         ]}
       />
       <StatSection
@@ -252,7 +258,7 @@ export function SessionDetailScreen() {
         <p className="text-sm text-muted-foreground">{t("detail.noSummary")}</p>
       )}
       {session?.weather && <WeatherSection weather={session.weather} />}
-      {session?.summary && <SummarySections summary={session.summary} />}
+      {session?.summary && <SummarySections summary={session.summary} points={points} />}
 
       <ConfirmDialog
         open={confirmOpen}

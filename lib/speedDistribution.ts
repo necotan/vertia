@@ -7,8 +7,8 @@ export const SPEED_DISTRIBUTION_BAND_COUNT = 4;
 
 // 区間の境界をきりのよい値にそろえる刻み（最小の区間幅も兼ねる）
 const BAND_STEP: Record<DistanceUnit, number> = { km: 10, mi: 5 };
-// 測位が途切れていた間は速度が分からないため数えない（走行画面が表示を戻すまでの時間と同じ）
-const MAX_INTERVAL_MS = 5000;
+/** 点の間隔がこれより長ければ、測位が途切れていて途中の速度は分からないとみなす（走行画面が表示を戻すまでの時間と同じ） */
+export const MAX_INTERVAL_MS = 5000;
 
 export interface SpeedDistribution {
   /** 区間の境界（表示単位）。区間は `< [0]`、`[0]-[1]`、`[1]-[2]`、`>= [2]` */
