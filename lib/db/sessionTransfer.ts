@@ -12,8 +12,8 @@ import {
 } from "./schema";
 
 export const FILE_FORMAT = "vertia-session";
-const FILE_VERSION = 3;
-const SUPPORTED_FILE_VERSIONS: readonly number[] = [1, 2, 3];
+const FILE_VERSION = 4;
+const SUPPORTED_FILE_VERSIONS: readonly number[] = [1, 2, 3, 4];
 
 interface EncodedMotionChunk {
   seq: number;
@@ -274,10 +274,16 @@ function parseWeather(value: unknown): SessionWeather | null | undefined {
   if (!isObject(value)) return undefined;
   const values = WEATHER_KEYS.map((key) => value[key]);
   if (!values.every(isNumber)) return undefined;
-  return Object.fromEntries(WEATHER_KEYS.map((key, i) => [key, values[i]])) as Record<
+  const required = Object.fromEntries(WEATHER_KEYS.map((key, i) => [key, values[i]])) as Record<
     (typeof WEATHER_KEYS)[number],
     number
   >;
+  // version 3 以前のファイルにはない
+  const { windDirectionDeg = null, humidityPercent = null, surfacePressureHpa = null } = value;
+  if (!isNullableNumber(windDirectionDeg) || !isNullableNumber(humidityPercent) || !isNullableNumber(surfacePressureHpa)) {
+    return undefined;
+  }
+  return { ...required, windDirectionDeg, humidityPercent, surfacePressureHpa };
 }
 
 function parseGpsPoint(value: unknown, sessionId: string): GpsPoint | null {

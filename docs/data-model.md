@@ -4,7 +4,7 @@ The storage formats of Vertia: the IndexedDB schema, the session file, stored we
 
 ## 1. IndexedDB Schema
 
-Database `vertia` (Dexie version 4, `lib/db/schema.ts`). Times are epoch milliseconds; physical values are SI units.
+Database `vertia` (Dexie version 5, `lib/db/schema.ts`). Times are epoch milliseconds; physical values are SI units.
 
 | Store | Primary key | Indexes |
 |---|---|---|
@@ -13,7 +13,7 @@ Database `vertia` (Dexie version 4, `lib/db/schema.ts`). Times are epoch millise
 | `motionChunks` | `++id` | `sessionId`, `[sessionId+seq]` |
 | `sessionCells` | `sessionId` | |
 
-Dexie version history: 1 = initial stores; 2 = adds `weather` (existing sessions set to `null`); 3 = adds `calibration.forward` (existing sessions set to `null`); 4 = adds the `sessionCells` store (no upgrade; filled when the map screen opens).
+Dexie version history: 1 = initial stores; 2 = adds `weather` (existing sessions set to `null`); 3 = adds `calibration.forward` (existing sessions set to `null`); 4 = adds the `sessionCells` store (no upgrade; filled when the map screen opens); 5 = adds `windDirectionDeg`, `humidityPercent`, and `surfacePressureHpa` to `weather` (existing weather gets `null` for them).
 
 `DriveSession` (`sessions`):
 
@@ -27,7 +27,7 @@ Dexie version history: 1 = initial stores; 2 = adds `weather` (existing sessions
 | `calibration` | `SessionCalibration` | `gravity: Vec3` (m/s², device coordinates); `forward: Vec3 \| null` (unit vector, `null` until estimated) |
 | `summary` | `SessionSummary \| null` | `null` while recording |
 | `weather` | `SessionWeather \| null` | `null` when not fetched (see 3) |
-| `schemaVersion` | `number` | `SESSION_SCHEMA_VERSION` (currently 3) at creation |
+| `schemaVersion` | `number` | `SESSION_SCHEMA_VERSION` (currently 4) at creation |
 
 `SessionSummary`: `distanceM`, `durationMs`, `maxSpeedMps`, `avgSpeedMps`, `medianSpeedMps`, `maxG`, `maxLateralG`, `maxLongitudinalG` (all `number`). Recomputed from stored data when recording stops or a session is recovered, so the whole session uses the final forward direction.
 
@@ -66,7 +66,7 @@ Changing how cells are computed needs no Dexie version: raise `CELL_ALGORITHM_VE
 | Field | Content |
 |---|---|
 | `format` | `"vertia-session"` |
-| `version` | `3` (written). Versions 1-3 are accepted on import. |
+| `version` | `4` (written). Versions 1-4 are accepted on import. |
 | `exportedAt` | Epoch ms |
 | `session` | `DriveSession` as stored |
 | `gpsPoints` | `GpsPoint` without `id` and `sessionId` |
@@ -75,7 +75,7 @@ Changing how cells are computed needs no Dexie version: raise `CELL_ALGORITHM_VE
 Import (`lib/db/sessionTransfer.ts`):
 
 - The whole file is validated before anything is written, and all rows are written in one transaction. The session keeps its original `id` and `status`.
-- A missing `weather` (version 1 files) or `calibration.forward` is read as `null`. A `session.schemaVersion` newer than the app's is rejected.
+- A missing `weather` (version 1 files) or `calibration.forward`, and the `weather` fields added in version 4, are read as `null`. A `session.schemaVersion` newer than the app's is rejected.
 - Results map to `sessions.import.errors.*`: `unsupported` (no compression streams), `invalid` (not a valid session file), `duplicate` (a session with the same `id` already exists), `failed` (write error).
 
 ### 2.1 Backup File
@@ -102,10 +102,10 @@ Import:
 
 ## 3. Weather Data
 
-- Stored fields (`SessionWeather`): `observedAt` (observation time from the API, epoch ms), `weatherCode` (WMO code), `temperatureC`, `windSpeedMps`, `lat` / `lng` (the rounded coordinates used for the request).
-- Request: `https://api.open-meteo.com/v1/forecast` with `current=temperature_2m,weather_code,wind_speed_10m`, `wind_speed_unit=ms`, `timeformat=unixtime`, and coordinates rounded to 2 decimal places.
+- Stored fields (`SessionWeather`): `observedAt` (observation time from the API, epoch ms), `weatherCode` (WMO code), `temperatureC`, `windSpeedMps`, `windDirectionDeg` (where the wind blows from, clockwise from north), `humidityPercent`, `surfacePressureHpa` (not reduced to sea level), `lat` / `lng` (the rounded coordinates used for the request).
+- Request: `https://api.open-meteo.com/v1/forecast` with `current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure`, `wind_speed_unit=ms`, `timeformat=unixtime`, and coordinates rounded to 2 decimal places.
 - While measuring, the app fetches when it has no value, every 15 minutes, or after moving 10 km or more from the last fetched position. After a failure it retries after 60 s. It does not fetch while `navigator.onLine` is false. Each request times out after 8 s.
-- A response with non-finite values or a negative wind speed is treated as a failure.
+- A response whose time, temperature, weather code, or wind speed is not a finite number, or whose wind speed is negative, is treated as a failure. Wind direction, humidity, and pressure are stored as `null` when missing.
 - Weather codes are mapped to `weather.codes.*` for display (`lib/weather/weatherCode.ts`). Unit conversion happens at display time.
 
 ## 4. Local Settings (localStorage)
@@ -127,7 +127,7 @@ The theme is stored by next-themes with its default key. Settings are per device
 
 Sessions already stored on devices and session files already exported must keep working. When a stored field is added or changed:
 
-1. `lib/db/schema.ts`: add a new `this.version(n)` and leave the existing versions as they are. Change `.stores()` only when indexes change. In `.upgrade()`, give existing rows a value for the new field (versions 2 and 3 set it to `null`).
+1. `lib/db/schema.ts`: add a new `this.version(n)` and leave the existing versions as they are. Change `.stores()` only when indexes change. In `.upgrade()`, give existing rows a value for the new field (versions 2, 3, and 5 set it to `null`).
 2. Increase `SESSION_SCHEMA_VERSION`; new sessions record it in `schemaVersion`.
 3. `lib/db/sessionTransfer.ts`: increase `FILE_VERSION` and add it to `SUPPORTED_FILE_VERSIONS`, keeping every older version. When an older file lacks the field, read it as `null` or its default.
 4. Update the version history in 1 and the `version` row in 2.

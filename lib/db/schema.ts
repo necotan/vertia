@@ -23,6 +23,11 @@ export interface SessionWeather {
   weatherCode: number;
   temperatureC: number;
   windSpeedMps: number;
+  /** 風が吹いてくる方角（北 = 0、時計回り）。humidityPercent、surfacePressureHpa も含め、対応前の記録と値がなかった場合は null */
+  windDirectionDeg: number | null;
+  humidityPercent: number | null;
+  /** 海面更正をしていない現地の気圧 */
+  surfacePressureHpa: number | null;
   /** 取得に使用した座標 */
   lat: number;
   lng: number;
@@ -89,7 +94,7 @@ export interface SessionCells {
   cells: string[];
 }
 
-export const SESSION_SCHEMA_VERSION = 3;
+export const SESSION_SCHEMA_VERSION = 4;
 
 class VertiaDatabase extends Dexie {
   sessions!: EntityTable<DriveSession, "id">;
@@ -127,6 +132,19 @@ class VertiaDatabase extends Dexie {
       );
     // 既存のセッションはマップ画面で計算するため、upgrade は不要
     this.version(4).stores({ sessionCells: "sessionId" });
+    this.version(5)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<DriveSession>("sessions")
+          .toCollection()
+          .modify((session) => {
+            if (!session.weather) return;
+            session.weather.windDirectionDeg = null;
+            session.weather.humidityPercent = null;
+            session.weather.surfacePressureHpa = null;
+          }),
+      );
   }
 }
 

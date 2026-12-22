@@ -8,13 +8,12 @@ import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { recoverInterruptedSessions } from "@/lib/db/sessionRepository";
+import { DIRECTION_KEYS } from "@/lib/directions";
 import { DriveController, initialDriveUiState, type DriveUiState } from "@/lib/drive/DriveController";
 import { DriveRenderer } from "@/lib/drive/renderer/DriveRenderer";
 import { TOP_BAR_H, TOP_BAR_Y } from "@/lib/drive/renderer/layout";
 import { setDrivePalette, type DriveLabels, type Rect } from "@/lib/drive/renderer/types";
 import { speedUnitOf, useDistanceUnit } from "@/lib/units";
-
-const DIRECTION_KEYS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
 export function DriveScreen() {
   const t = useTranslations("drive");
@@ -40,9 +39,9 @@ export function DriveScreen() {
       gMagnitude: t("canvas.gMagnitude"),
       gUnit: tUnits("g"),
       degreeUnit: tUnits("degree"),
-      directions: DIRECTION_KEYS.map((key) => t(`canvas.directions.${key}`)),
+      directions: DIRECTION_KEYS.map((key) => tCommon(`directions.${key}`)),
     }),
-    [t, tUnits, unit],
+    [t, tCommon, tUnits, unit],
   );
   const labelsRef = useRef(labels);
   const unitRef = useRef(unit);
