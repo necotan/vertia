@@ -1,5 +1,15 @@
 {
   "common": {
+    "directions": {
+      "n": "北",
+      "ne": "北東",
+      "e": "東",
+      "se": "南東",
+      "s": "南",
+      "sw": "南西",
+      "w": "西",
+      "nw": "北西"
+    },
     "appName": "Vertia",
     "back": "戻る",
     "cancel": "キャンセル",
@@ -287,17 +297,7 @@
       "max": "最高",
       "gpsAccuracy": "GPS誤差",
       "gpsWaiting": "GPS測位中",
-      "gMagnitude": "合成",
-      "directions": {
-        "n": "北",
-        "ne": "北東",
-        "e": "東",
-        "se": "南東",
-        "s": "南",
-        "sw": "南西",
-        "w": "西",
-        "nw": "北西"
-      }
+      "gMagnitude": "合成"
     },
     "wakeLock": {
       "failed": "画面のスリープ防止を有効にできませんでした",
@@ -316,7 +316,10 @@
     "title": "天気",
     "condition": "天気",
     "temperature": "気温",
+    "humidity": "湿度",
+    "pressure": "気圧",
     "wind": "風速",
+    "windDirection": "風向き",
     "attribution": "天気データ: <link>Open-Meteo.com</link>",
     "codes": {
       "clear": "快晴",
@@ -345,6 +348,7 @@
     "mps": "m/s",
     "celsius": "°C",
     "fahrenheit": "°F",
+    "hpa": "hPa",
     "m": "m",
     "g": "G",
     "degree": "°",

@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db, type DriveSession, type GpsPoint, type SessionSummary, type SessionWeather } from "@/lib/db/schema";
 import { deleteSession, getSessionGpsPoints } from "@/lib/db/sessionRepository";
 import { exportSessionFile, isTransferSupported } from "@/lib/db/sessionTransfer";
+import { directionKey } from "@/lib/directions";
 import { downloadBlob } from "@/lib/download";
 import { formatDuration } from "@/lib/format";
 import { computeMovingTimeMs } from "@/lib/movingTime";
@@ -33,6 +34,9 @@ import { SpeedDistribution } from "./SpeedDistribution";
 
 type StatItem = { label: string; value: string; unit?: string; text?: boolean };
 
+// dl の grid-cols-3 と揃える
+const STAT_COLUMNS = 3;
+
 function StatSection({ title, items, headerEnd }: { title: string; items: StatItem[]; headerEnd?: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
@@ -40,16 +44,29 @@ function StatSection({ title, items, headerEnd }: { title: string; items: StatIt
         <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
         {headerEnd}
       </div>
-      <dl className="grid grid-flow-col grid-cols-3 grid-rows-[auto_auto] gap-x-2 gap-y-1 rounded-2xl bg-card p-4">
-        {items.map((item) => (
-          <div key={item.label} className="contents">
-            <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className={`self-baseline ${item.text ? "text-sm" : "font-mono text-lg"}`}>
-              {item.value}
-              {item.unit && <span className="ml-1 text-xs text-muted-foreground">{item.unit}</span>}
-            </dd>
-          </div>
-        ))}
+      <dl className="grid grid-cols-3 gap-x-2 gap-y-1 rounded-2xl bg-card p-4">
+        {items.map((item, i) => {
+          // 同じ段の値どうしをベースラインで揃えるため、ラベルと値を同じグリッドの別々の行に置く
+          const gridColumn = (i % STAT_COLUMNS) + 1;
+          const labelRow = Math.floor(i / STAT_COLUMNS) * 2 + 1;
+          return (
+            <div key={item.label} className="contents">
+              <dt
+                className={`text-xs text-muted-foreground ${labelRow > 1 ? "pt-3" : ""}`}
+                style={{ gridColumn, gridRow: labelRow }}
+              >
+                {item.label}
+              </dt>
+              <dd
+                className={`self-baseline ${item.text ? "text-sm" : "font-mono text-lg"}`}
+                style={{ gridColumn, gridRow: labelRow + 1 }}
+              >
+                {item.value}
+                {item.unit && <span className="ml-1 text-xs text-muted-foreground">{item.unit}</span>}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </section>
   );
@@ -57,6 +74,7 @@ function StatSection({ title, items, headerEnd }: { title: string; items: StatIt
 
 function WeatherSection({ weather }: { weather: SessionWeather }) {
   const t = useTranslations("weather");
+  const tDirections = useTranslations("common.directions");
   const tUnits = useTranslations("units");
   const format = useFormatter();
   const unit = useDistanceUnit();
@@ -77,11 +95,20 @@ function WeatherSection({ weather }: { weather: SessionWeather }) {
           value: oneDecimal(celsiusToUnit(weather.temperatureC, unit)),
           unit: tUnits(temperatureUnitOf[unit]),
         },
+        ...(weather.humidityPercent === null
+          ? []
+          : [{ label: t("humidity"), value: String(Math.round(weather.humidityPercent)), unit: tUnits("percent") }]),
+        ...(weather.surfacePressureHpa === null
+          ? []
+          : [{ label: t("pressure"), value: String(Math.round(weather.surfacePressureHpa)), unit: tUnits("hpa") }]),
         {
           label: t("wind"),
           value: oneDecimal(windSpeedToUnit(weather.windSpeedMps, unit)),
           unit: tUnits(windSpeedUnitOf[unit]),
         },
+        ...(weather.windDirectionDeg === null
+          ? []
+          : [{ label: t("windDirection"), value: tDirections(directionKey(weather.windDirectionDeg)), text: true }]),
       ]}
       // Open-Meteo のライセンスで、データを表示する場所の隣に出典のリンクが求められている
       headerEnd={

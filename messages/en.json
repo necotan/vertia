@@ -1,5 +1,15 @@
 {
   "common": {
+    "directions": {
+      "n": "N",
+      "ne": "NE",
+      "e": "E",
+      "se": "SE",
+      "s": "S",
+      "sw": "SW",
+      "w": "W",
+      "nw": "NW"
+    },
     "appName": "Vertia",
     "back": "Back",
     "cancel": "Cancel",
@@ -287,17 +297,7 @@
       "max": "MAX",
       "gpsAccuracy": "GPS ±",
       "gpsWaiting": "Acquiring GPS",
-      "gMagnitude": "Total",
-      "directions": {
-        "n": "N",
-        "ne": "NE",
-        "e": "E",
-        "se": "SE",
-        "s": "S",
-        "sw": "SW",
-        "w": "W",
-        "nw": "NW"
-      }
+      "gMagnitude": "Total"
     },
     "wakeLock": {
       "failed": "Could not keep the screen awake",
@@ -316,7 +316,10 @@
     "title": "Weather",
     "condition": "Condition",
     "temperature": "Temperature",
-    "wind": "Wind",
+    "humidity": "Humidity",
+    "pressure": "Pressure",
+    "wind": "Wind speed",
+    "windDirection": "Wind direction",
     "attribution": "Weather data by <link>Open-Meteo.com</link>",
     "codes": {
       "clear": "Clear sky",
@@ -345,6 +348,7 @@
     "mps": "m/s",
     "celsius": "°C",
     "fahrenheit": "°F",
+    "hpa": "hPa",
     "m": "m",
     "g": "G",
     "degree": "°",

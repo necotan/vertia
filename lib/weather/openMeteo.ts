@@ -20,7 +20,10 @@ export async function fetchCurrentWeather(
   const url = new URL(ENDPOINT);
   url.searchParams.set("latitude", String(roundedLat));
   url.searchParams.set("longitude", String(roundedLng));
-  url.searchParams.set("current", "temperature_2m,weather_code,wind_speed_10m");
+  url.searchParams.set(
+    "current",
+    "temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure",
+  );
   url.searchParams.set("wind_speed_unit", "ms");
   // 時刻は UTC のエポック秒で受け取り、タイムゾーンの解釈を挟まない
   url.searchParams.set("timeformat", "unixtime");
@@ -48,7 +51,15 @@ const isNumber = (value: unknown): value is number => typeof value === "number" 
 
 function parseCurrentWeather(value: unknown, lat: number, lng: number): SessionWeather | null {
   if (!isObject(value) || !isObject(value.current)) return null;
-  const { time, temperature_2m, weather_code, wind_speed_10m } = value.current;
+  const {
+    time,
+    temperature_2m,
+    weather_code,
+    wind_speed_10m,
+    wind_direction_10m,
+    relative_humidity_2m,
+    surface_pressure,
+  } = value.current;
   if (!isNumber(time) || !isNumber(temperature_2m) || !isNumber(weather_code) || !isNumber(wind_speed_10m)) {
     return null;
   }
@@ -59,6 +70,9 @@ function parseCurrentWeather(value: unknown, lat: number, lng: number): SessionW
     weatherCode: weather_code,
     temperatureC: temperature_2m,
     windSpeedMps: wind_speed_10m,
+    windDirectionDeg: isNumber(wind_direction_10m) ? wind_direction_10m : null,
+    humidityPercent: isNumber(relative_humidity_2m) ? relative_humidity_2m : null,
+    surfacePressureHpa: isNumber(surface_pressure) ? surface_pressure : null,
     lat,
     lng,
   };

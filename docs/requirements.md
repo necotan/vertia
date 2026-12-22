@@ -72,7 +72,7 @@ Feature detection (`lib/sensors/capabilities.ts`, `DriveController`):
   - English names: N03 has no English names, so they come from Japan Post's romanized postal code data (`KEN_ALL_ROME.CSV`, freely distributable). The script keeps the name without its type (市, 町, 県, and so on), writes the syllabic n as "n" before b, m, and p (Gunma, not Gumma), drops the doubled long vowels that the data writes since its February 2026 edition (OO, OU -> O, UU -> U: Yubari, Chuo), and writes っch as "tch" (Kutchan). Names that the postal data lacks are set in the script.
 - **Charts**: Recharts (speed chart on the session detail screen, monthly distance chart on the home screen)
 - **Weather**: Open-Meteo
-  - Reason: no API key and free for non-commercial use. Used to get the weather, temperature, and wind speed when recording starts.
+  - Reason: no API key and free for non-commercial use. Used to get the weather, temperature, humidity, surface pressure, wind speed, and wind direction when recording starts.
 - **Internationalization**: next-intl (EN/JP). Client-side only, without locale routing; the locale is decided in the browser (`lib/i18n/config.ts`, `lib/i18n/I18nProvider.tsx`).
 - **Theme**: next-themes (light/dark/system)
 
@@ -86,7 +86,7 @@ Feature detection (`lib/sensors/capabilities.ts`, `DriveController`):
   - OpenFreeMap: map styles and tiles, only on the session detail and map screens. Tile requests reveal the displayed area at tile precision; coordinate rounding does not apply to them.
   - Open-Meteo: weather. Only coordinates rounded to 2 decimal places (about 1 km) are sent.
 - Boundary data (`public/boundaries/`) is served from the app's own origin, so it is not an external request. Only the files for the region at the map center are fetched.
-- The weather, temperature, and wind speed at the start of recording are stored in the session and shown on the session detail screen. Sessions without weather are treated as having no weather.
+- The weather, temperature, humidity, surface pressure, wind speed, and wind direction at the start of recording are stored in the session and shown on the session detail screen. Sessions without weather are treated as having no weather.
   - The stored value is the latest weather the app holds when recording starts (fetched while measuring, at most 15 minutes earlier). If none is held yet, the first value fetched after recording starts is used. It is written once per session.
   - A weather fetch failure never stops recording.
 - Sessions left in `recording` (for example, when the app is closed during recording) are recovered as `interrupted`. See 11.4.
@@ -127,7 +127,7 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - Max speed (`drive.canvas.max`)
   - GPS accuracy (`drive.canvas.gpsAccuracy`; `drive.canvas.gpsWaiting` until the first fix)
   - Combined G magnitude (`drive.canvas.gMagnitude`)
-  - Heading: a horizontal compass tape like the ones at the top of FPS game screens, with ticks every 5°, degrees every 15°, and the 8 directions (`drive.canvas.directions.*`, all in the same color), covering about 35° on each side of the current heading and fading toward both ends. Below the tape, a chevron (the shape of lucide `chevron-up`) marks the center, followed by the current heading in degrees and its 8-point direction.
+  - Heading: a horizontal compass tape like the ones at the top of FPS game screens, with ticks every 5°, degrees every 15°, and the 8 directions (`common.directions.*`, all in the same color), covering about 35° on each side of the current heading and fading toward both ends. Below the tape, a chevron (the shape of lucide `chevron-up`) marks the center, followed by the current heading in degrees and its 8-point direction.
     - The heading is the direction the device faces, from its compass (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iOS), so it follows the device when it turns in place. It is the direction of the back of the device (forward when mounted facing the driver), or of its top edge when the device lies flat. The iOS permission is requested together with the motion permission; denying it does not stop measuring.
     - When no compass value arrives for 2 s, the GPS course is used instead (`coords.heading`, or the bearing from the previous fix when the device gives none), only at 1 m/s or faster. When the GPS course is unavailable (stopped, GPS lost), the last heading is kept and its value is dimmed. Before the first heading (including while waiting for permission), the tape is drawn in the placeholder color and the value is not drawn.
     - The compass is magnetic and can be off near magnetic phone mounts or inside the car body.
@@ -165,7 +165,9 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - The bands change per session: the step is the session's top speed divided by 4, rounded to 10 km/h (`km`) or 5 mph (`mi`), at least one rounding unit. The bands are `< step`, `step-2 x step`, `2 x step-3 x step`, and `>= 3 x step`.
   - Colors are entries 0, 3, 6, and 9 of the map speed palette (7.5).
   - Not shown when no speed can be computed.
-- Weather: the weather, temperature, and wind speed at the start of recording (shown only when the session has weather).
+- Weather: the weather, temperature, humidity, surface pressure, wind speed, and wind direction at the start of recording (shown only when the session has weather).
+  - One card with 3 items per row, in that order. Humidity, pressure, and wind direction are left out when the session lacks them (recorded before they were stored), which leaves one row.
+  - Pressure is the pressure at the location (not reduced to sea level), because that is what air density depends on. It is shown in hPa for both distance units. Wind direction is where the wind blows from, as one of 8 compass points.
   - Weather is shown only on the session detail screen. It is not shown on the drive screen or on session cards.
   - The attribution `weather.attribution` (linked to Open-Meteo.com) is shown at the right end of the weather heading row, because Open-Meteo's licence requires a link next to where its data (CC BY 4.0) is displayed.
 - Summary:
