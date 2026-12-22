@@ -106,7 +106,7 @@ export function DriveScreen() {
         <canvas ref={canvasRef} className="absolute inset-0 block size-full touch-none" />
 
         {canLeave && (
-          <div style={{ top: TOP_BAR_Y, height: TOP_BAR_H }} className="absolute left-2 flex items-center">
+          <div style={{ top: TOP_BAR_Y, height: TOP_BAR_H }} className="absolute left-4 flex items-center">
             <BackLink href="/" label={tCommon("back")} />
           </div>
         )}
