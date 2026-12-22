@@ -320,7 +320,7 @@
     "pressure": "Pressure",
     "wind": "Wind speed",
     "windDirection": "Wind direction",
-    "attribution": "Weather data by <link>Open-Meteo.com</link>",
+    "attribution": "Open-Meteo",
     "codes": {
       "clear": "Clear sky",
       "mainlyClear": "Mainly clear",
