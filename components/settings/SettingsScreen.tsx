@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { driveModes, saveDriveMode, useDriveMode } from "@/lib/driveMode";
 import { locales, saveLocale } from "@/lib/i18n/config";
 import { saveSpeedPalette, saveSpeedScale, useSpeedPalette, useSpeedScale } from "@/lib/routeColorMode";
 import { SPEED_PALETTES, speedPaletteIds, speedScaleIds } from "@/lib/routeSpeed";
@@ -62,6 +63,7 @@ export function SettingsScreen() {
   const locale = useLocale();
   const { theme, setTheme } = useTheme();
   const distanceUnit = useDistanceUnit();
+  const driveMode = useDriveMode();
   const speedPalette = useSpeedPalette();
   const speedScale = useSpeedScale();
 
@@ -93,6 +95,16 @@ export function SettingsScreen() {
         onChange={(value) => {
           const next = distanceUnits.find((u) => u === value);
           if (next) saveDistanceUnit(next);
+        }}
+      />
+
+      <SegmentedControl
+        label={t("driveMode")}
+        options={driveModes.map((value) => ({ value, label: t(`driveModeOptions.${value}`) }))}
+        value={driveMode}
+        onChange={(value) => {
+          const next = driveModes.find((m) => m === value);
+          if (next) saveDriveMode(next);
         }}
       />
 

@@ -13,6 +13,7 @@ import { WakeLockKeeper, type WakeLockStatus } from "@/lib/sensors/wakeLock";
 import { WeatherWatcher } from "@/lib/weather/WeatherWatcher";
 import { ForwardEstimator } from "./forwardEstimator";
 import { createCalibration, GForceLowPass, GravityAverager, toGForce, type Calibration } from "./gForce";
+import { mergeGPeaks } from "./gPeaks";
 import { GTrail } from "./gTrail";
 import { resolveHeading } from "./heading";
 import { G_DISPLAY_TIME_CONSTANT_MS, LiveStats, resolveSpeed } from "./liveStats";
@@ -56,8 +57,9 @@ export class DriveController {
     headingHeld: false,
     g: null,
     gTrail: this.gTrail.points,
+    gPeaks: null,
+    distanceM: null,
     avgMps: null,
-    medianMps: null,
     maxMps: null,
     recordingElapsedMs: null,
   };
@@ -137,8 +139,9 @@ export class DriveController {
     } catch {
       this.setUi({ phase: "ready", error: "saveFailed" });
     }
+    this.frame.gPeaks = null;
+    this.frame.distanceM = null;
     this.frame.avgMps = null;
-    this.frame.medianMps = null;
     this.frame.maxMps = null;
   }
 
@@ -199,13 +202,21 @@ export class DriveController {
     }
 
     if (!this.calibration) return;
+    const hadForward = this.forwardEstimator?.forward != null;
     const forward = this.forwardEstimator?.update(sample, this.frame.speedMps) ?? null;
-    if (forward) this.applyForward(this.calibration, forward);
+    if (forward) {
+      this.applyForward(this.calibration, forward);
+      // 仮の前方で分けた最大Gは前後と左右が混ざっているため、推定できた時点で取り直す
+      if (!hadForward) this.frame.gPeaks = null;
+    }
 
     const g = this.lowPass.update(toGForce(this.calibration, sample.ax, sample.ay, sample.az), sample.t);
     this.frame.g = g;
     this.gTrail.add(g, sample.t);
-    this.recorder?.addMotion(sample);
+    if (this.recorder) {
+      this.frame.gPeaks = mergeGPeaks(this.frame.gPeaks, g);
+      this.recorder.addMotion(sample);
+    }
   };
 
   private applyForward(current: Calibration, forward: Vec3): void {
@@ -242,8 +253,8 @@ export class DriveController {
       this.recorder.addFix(fix);
       this.stats.addFix(fix);
       const s = this.stats.snapshot(Date.now());
+      this.frame.distanceM = s.distanceM;
       this.frame.avgMps = s.avgSpeedMps;
-      this.frame.medianMps = s.medianSpeedMps;
       this.frame.maxMps = s.maxSpeedMps;
     }
   };

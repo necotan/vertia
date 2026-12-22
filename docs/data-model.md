@@ -114,6 +114,7 @@ Import:
 |---|---|
 | `vertia.locale` | `ja`, `en` |
 | `vertia.distanceUnit` | `km`, `mi` |
+| `vertia.driveMode` | `street`, `circuit`: the drive screen display mode (`requirements.md` §7.1) |
 | `vertia.mapStyle` | Map style ID (`requirements.md` §7.2) |
 | `vertia.exploredMapView` | JSON `{ "center": [lng, lat], "zoom": number }`: the map screen position, saved whenever the map stops moving (`requirements.md` §7.6) |
 | `vertia.routeSpeedColors` | `on`, `off` |

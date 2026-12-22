@@ -11,8 +11,9 @@ import { recoverInterruptedSessions } from "@/lib/db/sessionRepository";
 import { DIRECTION_KEYS } from "@/lib/directions";
 import { DriveController, initialDriveUiState, type DriveUiState } from "@/lib/drive/DriveController";
 import { DriveRenderer } from "@/lib/drive/renderer/DriveRenderer";
-import { TOP_BAR_H, TOP_BAR_Y } from "@/lib/drive/renderer/layout";
-import { setDrivePalette, type DriveLabels, type Rect } from "@/lib/drive/renderer/types";
+import type { DriveLayout } from "@/lib/drive/renderer/layout";
+import { setDrivePalette, type DriveLabels } from "@/lib/drive/renderer/types";
+import { useDriveMode } from "@/lib/driveMode";
 import { speedUnitOf, useDistanceUnit } from "@/lib/units";
 
 export function DriveScreen() {
@@ -20,24 +21,25 @@ export function DriveScreen() {
   const tCommon = useTranslations("common");
   const tUnits = useTranslations("units");
   const unit = useDistanceUnit();
+  const mode = useDriveMode();
   const toast = useToast();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<DriveController | null>(null);
   const rendererRef = useRef<DriveRenderer | null>(null);
   const [ui, setUi] = useState<DriveUiState>(initialDriveUiState);
-  const [hintRect, setHintRect] = useState<Rect | null>(null);
+  const [layout, setLayout] = useState<DriveLayout | null>(null);
 
   const labels = useMemo<DriveLabels>(
     () => ({
       speedUnit: tUnits(speedUnitOf[unit]),
+      distance: t("canvas.distance", { unit: tUnits(unit) }),
       avg: t("canvas.avg"),
-      median: t("canvas.median"),
       max: t("canvas.max"),
       gpsAccuracy: t("canvas.gpsAccuracy"),
       gpsAccuracyUnit: tUnits("m"),
       gpsWaiting: t("canvas.gpsWaiting"),
       gMagnitude: t("canvas.gMagnitude"),
-      gUnit: tUnits("g"),
+      gPeak: t("canvas.gPeak"),
       degreeUnit: tUnits("degree"),
       directions: DIRECTION_KEYS.map((key) => tCommon(`directions.${key}`)),
     }),
@@ -45,6 +47,7 @@ export function DriveScreen() {
   );
   const labelsRef = useRef(labels);
   const unitRef = useRef(unit);
+  const modeRef = useRef(mode);
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
@@ -62,15 +65,19 @@ export function DriveScreen() {
   }, [unit]);
 
   useEffect(() => {
+    modeRef.current = mode;
+    rendererRef.current?.setMode(mode);
+  }, [mode]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const controller = new DriveController(setUi);
-    const renderer = new DriveRenderer(canvas, controller.getFrame, labelsRef.current, (layout) =>
-      setHintRect(layout.hint),
-    );
+    const renderer = new DriveRenderer(canvas, controller.getFrame, labelsRef.current, setLayout);
     controllerRef.current = controller;
     rendererRef.current = renderer;
     renderer.setUnit(unitRef.current);
+    renderer.setMode(modeRef.current);
     // next-themes のテーマが確定する前の最初のフレームも正しい配色で描くよう、<html> のクラスから決めておく
     setDrivePalette(document.documentElement.classList.contains("dark") ? "dark" : "light");
     renderer.start();
@@ -105,16 +112,16 @@ export function DriveScreen() {
       <div className="relative min-h-0 flex-1">
         <canvas ref={canvasRef} className="absolute inset-0 block size-full touch-none" />
 
-        {canLeave && (
-          <div style={{ top: TOP_BAR_Y, height: TOP_BAR_H }} className="absolute left-4 flex items-center">
+        {canLeave && layout && (
+          <div style={{ top: layout.top.y, height: layout.top.h }} className="absolute left-4 flex items-center">
             <BackLink href="/" label={tCommon("back")} />
           </div>
         )}
 
-        {message && hintRect !== null && (
+        {message && layout && (
           <p
             role="status"
-            style={{ left: 0, right: 0, bottom: 0, height: hintRect.h }}
+            style={{ left: 0, right: 0, bottom: 0, height: layout.hint.h }}
             className="absolute flex items-center justify-center px-4 text-center text-sm text-muted-foreground"
           >
             {message}

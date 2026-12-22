@@ -1,3 +1,4 @@
+import { DRIVE_MODE_STORAGE_KEY, isDriveMode, saveDriveMode } from "@/lib/driveMode";
 import { EXPLORED_MAP_VIEW_STORAGE_KEY } from "@/lib/exploredMapView";
 import { isAppLocale, LOCALE_STORAGE_KEY, saveLocale } from "@/lib/i18n/config";
 import { isMapStyleId, MAP_STYLE_STORAGE_KEY, saveMapStyle } from "@/lib/mapStyles";
@@ -20,6 +21,7 @@ const SETTING_KEYS = [
   LOCALE_STORAGE_KEY,
   THEME_STORAGE_KEY,
   DISTANCE_UNIT_STORAGE_KEY,
+  DRIVE_MODE_STORAGE_KEY,
   MAP_STYLE_STORAGE_KEY,
   EXPLORED_MAP_VIEW_STORAGE_KEY,
   ROUTE_SPEED_COLORS_STORAGE_KEY,
@@ -63,6 +65,8 @@ export function restoreSettings(settings: BackupSettings, setTheme: (theme: Them
   if (isThemeId(theme)) setTheme(theme);
   const distanceUnit = settings[DISTANCE_UNIT_STORAGE_KEY];
   if (isDistanceUnit(distanceUnit)) saveDistanceUnit(distanceUnit);
+  const driveMode = settings[DRIVE_MODE_STORAGE_KEY];
+  if (isDriveMode(driveMode)) saveDriveMode(driveMode);
   const mapStyle = settings[MAP_STYLE_STORAGE_KEY];
   if (isMapStyleId(mapStyle)) saveMapStyle(mapStyle);
   const routeSpeedColors = settings[ROUTE_SPEED_COLORS_STORAGE_KEY];

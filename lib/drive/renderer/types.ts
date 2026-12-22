@@ -1,4 +1,5 @@
 import type { GForce } from "../gForce";
+import type { DirectionalG } from "../gPeaks";
 import type { GTrailPoint } from "../gTrail";
 
 /** DriveController が保持し、描画ループが毎フレーム参照する */
@@ -11,22 +12,24 @@ export interface DriveFrame {
   headingHeld: boolean;
   g: GForce | null;
   gTrail: readonly GTrailPoint[];
+  /** 記録中だけ値が入る */
+  gPeaks: DirectionalG | null;
+  distanceM: number | null;
   avgMps: number | null;
-  medianMps: number | null;
   maxMps: number | null;
   recordingElapsedMs: number | null;
 }
 
 export interface DriveLabels {
   speedUnit: string;
+  distance: string;
   avg: string;
-  median: string;
   max: string;
   gpsAccuracy: string;
   gpsAccuracyUnit: string;
   gpsWaiting: string;
   gMagnitude: string;
-  gUnit: string;
+  gPeak: string;
   degreeUnit: string;
   /** 北から時計回りの8方位 */
   directions: readonly string[];
