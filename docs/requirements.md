@@ -118,12 +118,23 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
 
 ### 7.1 Drive Screen
 
+- Display modes: `street` (default) and `circuit`. The mode changes only what is drawn; the recorded data is the same. It is chosen on the settings screen (see 7.5), not on the drive screen, because it is rarely switched.
+
+  | Item | `street` | `circuit` |
+  |---|---|---|
+  | Portrait height, speed : G-meter | 4.5 : 5.5 | 3 : 7 (the meter is drawn at 92% of the size that fits) |
+  | G-meter full scale | 1.0 G | 1.5 G |
+  | Values around the G-meter | Current G per direction | Max G per direction (`drive.canvas.gPeak`, while recording only) |
+  | Bottom row | Distance, average speed, max speed | Average speed, max speed, combined G |
+  | Compass tape | Shown | Not shown |
+
+  - The street full scale is smaller because everyday driving rarely exceeds 0.5 G, which would barely move the dot at 1.5 G.
 - Primary display:
-  - **Circular G-meter**: G-force is shown by the dot's offset from the center. Full scale is 1.5 G with rings every 0.5 G. The dot leaves a trail of the last 1.5 s.
+  - **Circular G-meter**: G-force is shown by the dot's offset from the center. Rings are drawn every 0.5 G up to the full scale. The dot leaves a trail of the last 1.5 s.
   - **Speed**: shown as the largest numeric text on the screen.
 - Auxiliary information (drawn smaller than the speed value):
+  - Distance (`drive.canvas.distance`)
   - Average speed (`drive.canvas.avg`)
-  - Median speed (`drive.canvas.median`)
   - Max speed (`drive.canvas.max`)
   - GPS accuracy (`drive.canvas.gpsAccuracy`; `drive.canvas.gpsWaiting` until the first fix)
   - Combined G magnitude (`drive.canvas.gMagnitude`)
@@ -132,8 +143,9 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
     - When no compass value arrives for 2 s, the GPS course is used instead (`coords.heading`, or the bearing from the previous fix when the device gives none), only at 1 m/s or faster. When the GPS course is unavailable (stopped, GPS lost), the last heading is kept and its value is dimmed. Before the first heading (including while waiting for permission), the tape is drawn in the placeholder color and the value is not drawn.
     - The compass is magnetic and can be off near magnetic phone mounts or inside the car body.
   - Elapsed recording time (while recording only)
-  - Average, median, and max speed are shown only while recording and are cleared when recording stops.
-- Layout: the compass tape is at the top center, above the top bar (back link, GPS accuracy, combined G). It starts about 30 px below the safe area, because iOS Safari blurs content just below the status bar. In portrait, speed is above the G-meter; in landscape, speed and the speed statistics are on the left, and the G-meter is on the right. Safe-area insets are respected.
+  - Distance, average speed, max speed, and max G per direction are shown only while recording and are cleared when recording stops. Median speed is shown only on the session detail screen.
+  - Max G per direction starts over when the forward direction is first estimated during a recording (see 6), because earlier values were split using the assumed direction. The summary is not affected; it is recomputed from the stored data.
+- Layout: the compass tape is at the top center, above the top bar (back link, elapsed time, GPS accuracy). In landscape, the tape shares one row with the top bar to leave more height for speed. In `circuit`, the top bar moves up to the top. The content starts about 30 px below the safe area, because iOS Safari blurs content just below the status bar. In portrait, speed is above the G-meter; in landscape, speed and the speed statistics are on the left, and the G-meter is on the right. Safe-area insets are respected.
 - Flow and controls:
   - `drive.start` starts measuring: motion permission request, feature detection (see 3), then calibration (`drive.calibrating`).
   - When calibration finishes, `drive.recordStart` and `drive.recalibrate` are available.
@@ -201,6 +213,7 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
 | Language (`settings.language`) | `ja`, `en` | First match in `navigator.languages`, otherwise `ja` |
 | Theme (`settings.theme`) | `system`, `light`, `dark` | `system` |
 | Distance unit (`settings.distanceUnit`) | `km`, `mi` | `km` |
+| Drive screen layout (`settings.driveMode`) | `street`, `circuit` (see 7.1) | `street` |
 | Map speed colors (`settings.speedPalette`) | `blue`, `standard` | `blue` |
 | Speed color scale (`settings.speedScale`) | `relative` (the session's max speed is the darkest color), `absolute` (fixed thresholds) | `relative` |
 

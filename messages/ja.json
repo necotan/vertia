@@ -240,6 +240,11 @@
       "km": "キロメートル",
       "mi": "マイル"
     },
+    "driveMode": "走行画面の表示",
+    "driveModeOptions": {
+      "street": "ストリート",
+      "circuit": "サーキット"
+    },
     "speedPalette": "地図の速度の色",
     "speedPaletteOptions": {
       "blue": "ブルー",
@@ -292,12 +297,13 @@
     "recordStop": "記録終了",
     "saving": "保存中…",
     "canvas": {
+      "distance": "距離 ({unit})",
       "avg": "平均",
-      "median": "中央値",
       "max": "最高",
       "gpsAccuracy": "GPS誤差",
       "gpsWaiting": "GPS測位中",
-      "gMagnitude": "合成"
+      "gMagnitude": "合成G",
+      "gPeak": "最大G"
     },
     "wakeLock": {
       "failed": "画面のスリープ防止を有効にできませんでした",

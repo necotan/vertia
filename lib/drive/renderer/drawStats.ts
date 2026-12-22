@@ -1,19 +1,13 @@
-import { COLORS, LABEL_FONT, NUMBER_FONT, type DriveLabels, type Rect } from "./types";
+import { COLORS, LABEL_FONT, NUMBER_FONT, type Rect } from "./types";
 
-export interface SpeedStats {
-  avg: number | null;
-  median: number | null;
-  max: number | null;
+export interface StatItem {
+  label: string;
+  value: number | null;
+  digits: number;
 }
 
-export function drawStats(ctx: CanvasRenderingContext2D, rect: Rect, stats: SpeedStats, labels: DriveLabels): void {
+export function drawStats(ctx: CanvasRenderingContext2D, rect: Rect, items: readonly StatItem[]): void {
   if (rect.w <= 0 || rect.h <= 0) return;
-
-  const items: { label: string; value: number | null }[] = [
-    { label: labels.avg, value: stats.avg },
-    { label: labels.median, value: stats.median },
-    { label: labels.max, value: stats.max },
-  ];
 
   const colW = rect.w / items.length;
   const labelSize = Math.max(10, rect.h * 0.22);
@@ -31,6 +25,6 @@ export function drawStats(ctx: CanvasRenderingContext2D, rect: Rect, stats: Spee
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = item.value === null ? COLORS.placeholder : COLORS.text;
     ctx.font = `600 ${valueSize}px ${NUMBER_FONT}`;
-    ctx.fillText(item.value === null ? "0" : String(Math.round(item.value)), cx, rect.y + rect.h, colW * 0.95);
+    ctx.fillText((item.value ?? 0).toFixed(item.digits), cx, rect.y + rect.h, colW * 0.95);
   });
 }

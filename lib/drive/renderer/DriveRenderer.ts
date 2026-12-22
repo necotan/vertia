@@ -1,14 +1,18 @@
-import { defaultDistanceUnit, mpsToUnit, type DistanceUnit } from "@/lib/units";
-import { drawGMagnitude } from "./drawGMagnitude";
-import { drawGMeter } from "./drawGMeter";
+import { defaultDriveMode, type DriveMode } from "@/lib/driveMode";
+import { defaultDistanceUnit, metersToUnit, mpsToUnit, type DistanceUnit } from "@/lib/units";
+import { toDirectionalG } from "../gPeaks";
+import { drawGMeter, type GMeterOptions } from "./drawGMeter";
 import { CompassTape } from "./drawCompass";
 import { drawGpsAccuracy } from "./drawGpsAccuracy";
 import { drawRecordingTime } from "./drawRecordingTime";
 import { drawSpeed } from "./drawSpeed";
-import { drawStats } from "./drawStats";
+import { drawStats, type StatItem } from "./drawStats";
 import { computeLayout, type DriveLayout } from "./layout";
 export type { DriveLayout } from "./layout";
 import { COLORS, loadCanvasFonts, type DriveFrame, type DriveLabels } from "./types";
+
+// 街乗りのGは大きくても0.5G程度で、サーキットと同じ外周ではドットがほとんど動かない
+const FULL_SCALE_G: Record<DriveMode, number> = { street: 1, circuit: 1.5 };
 
 /** React の再レンダリングを介さず、requestAnimationFrame で Canvas に直接描画する */
 export class DriveRenderer {
@@ -20,6 +24,7 @@ export class DriveRenderer {
   private dpr = 1;
   private layout: DriveLayout | null = null;
   private unit: DistanceUnit = defaultDistanceUnit;
+  private mode: DriveMode = defaultDriveMode;
   private readonly compass = new CompassTape();
 
   constructor(
@@ -55,6 +60,12 @@ export class DriveRenderer {
     this.unit = unit;
   }
 
+  setMode(mode: DriveMode): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    if (this.layout) this.updateLayout();
+  }
+
   private toSpeed(mps: number | null): number | null {
     return mps === null ? null : mpsToUnit(mps, this.unit);
   }
@@ -66,7 +77,11 @@ export class DriveRenderer {
     this.dpr = window.devicePixelRatio || 1;
     this.canvas.width = Math.max(1, Math.round(rect.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(rect.height * this.dpr));
-    this.layout = computeLayout(rect.width, rect.height);
+    this.updateLayout();
+  }
+
+  private updateLayout(): void {
+    this.layout = computeLayout(this.cssWidth, this.cssHeight, this.mode);
     this.onLayoutChange(this.layout);
   }
 
@@ -85,15 +100,29 @@ export class DriveRenderer {
     const frame = this.getFrame();
     drawRecordingTime(ctx, layout.top, frame.recordingElapsedMs);
     drawGpsAccuracy(ctx, layout.top, frame, this.labels);
-    drawGMagnitude(ctx, layout.top, frame.g, this.labels);
-    this.compass.draw(ctx, layout.compass, frame, this.labels);
+    if (layout.compass) this.compass.draw(ctx, layout.compass, frame, this.labels);
     drawSpeed(ctx, layout.speed, this.toSpeed(frame.speedMps), this.labels);
-    drawGMeter(ctx, layout.gMeter, frame.g, frame.gTrail);
-    drawStats(
-      ctx,
-      layout.stats,
-      { avg: this.toSpeed(frame.avgMps), median: this.toSpeed(frame.medianMps), max: this.toSpeed(frame.maxMps) },
-      this.labels,
-    );
+    drawGMeter(ctx, layout.gMeter, frame.g, frame.gTrail, this.gMeterOptions(frame));
+    drawStats(ctx, layout.stats, this.statItems(frame));
+  }
+
+  private gMeterOptions(frame: DriveFrame): GMeterOptions {
+    const fullScaleG = FULL_SCALE_G[this.mode];
+    if (this.mode === "circuit") {
+      return { fullScaleG, axisValues: frame.gPeaks, axisValueRatio: 0.16, axisLabel: this.labels.gPeak };
+    }
+    return { fullScaleG, axisValues: frame.g && toDirectionalG(frame.g), axisValueRatio: 0.1 };
+  }
+
+  private statItems(frame: DriveFrame): StatItem[] {
+    const { labels } = this;
+    const avg: StatItem = { label: labels.avg, value: this.toSpeed(frame.avgMps), digits: 0 };
+    const max: StatItem = { label: labels.max, value: this.toSpeed(frame.maxMps), digits: 0 };
+    if (this.mode === "circuit") {
+      const magnitude = frame.g && Math.hypot(frame.g.lateral, frame.g.longitudinal);
+      return [avg, max, { label: labels.gMagnitude, value: magnitude, digits: 2 }];
+    }
+    const distance = frame.distanceM === null ? null : metersToUnit(frame.distanceM, this.unit);
+    return [{ label: labels.distance, value: distance, digits: 1 }, avg, max];
   }
 }

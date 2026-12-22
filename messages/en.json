@@ -240,6 +240,11 @@
       "km": "Kilometers",
       "mi": "Miles"
     },
+    "driveMode": "Drive screen layout",
+    "driveModeOptions": {
+      "street": "Street",
+      "circuit": "Circuit"
+    },
     "speedPalette": "Map speed colors",
     "speedPaletteOptions": {
       "blue": "Blue",
@@ -292,12 +297,13 @@
     "recordStop": "Stop recording",
     "saving": "Saving…",
     "canvas": {
+      "distance": "DIST ({unit})",
       "avg": "AVG",
-      "median": "MED",
       "max": "MAX",
       "gpsAccuracy": "GPS ±",
       "gpsWaiting": "Acquiring GPS",
-      "gMagnitude": "Total"
+      "gMagnitude": "TOTAL G",
+      "gPeak": "MAX G"
     },
     "wakeLock": {
       "failed": "Could not keep the screen awake",
