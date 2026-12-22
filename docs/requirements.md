@@ -169,7 +169,7 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   - One card with 3 items per row, in that order. Humidity, pressure, and wind direction are left out when the session lacks them (recorded before they were stored), which leaves one row.
   - Pressure is the pressure at the location (not reduced to sea level), because that is what air density depends on. It is shown in hPa for both distance units. Wind direction is where the wind blows from, as one of 8 compass points.
   - Weather is shown only on the session detail screen. It is not shown on the drive screen or on session cards.
-  - The attribution `weather.attribution` (linked to Open-Meteo.com) is shown at the right end of the weather heading row, because Open-Meteo's licence requires a link next to where its data (CC BY 4.0) is displayed.
+  - The attribution `weather.attribution` (only the name "Open-Meteo", linked to open-meteo.com) is shown right after the weather heading, because Open-Meteo's licence requires a link next to where its data (CC BY 4.0) is displayed.
 - Summary:
   - Overview: distance, duration, moving time
     - Moving time (`sessions.detail.movingTime`) is the duration without the time spent stopped. It is computed from the stored GPS points when the screen opens and is not part of `SessionSummary`, so sessions recorded before this item was added also show it.

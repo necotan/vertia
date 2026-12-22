@@ -37,12 +37,12 @@ type StatItem = { label: string; value: string; unit?: string; text?: boolean };
 // dl の grid-cols-3 と揃える
 const STAT_COLUMNS = 3;
 
-function StatSection({ title, items, headerEnd }: { title: string; items: StatItem[]; headerEnd?: ReactNode }) {
+function StatSection({ title, items, titleAside }: { title: string; items: StatItem[]; titleAside?: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-baseline gap-2">
         <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
-        {headerEnd}
+        {titleAside}
       </div>
       <dl className="grid grid-cols-3 gap-x-2 gap-y-1 rounded-2xl bg-card p-4">
         {items.map((item, i) => {
@@ -111,21 +111,15 @@ function WeatherSection({ weather }: { weather: SessionWeather }) {
           : [{ label: t("windDirection"), value: tDirections(directionKey(weather.windDirectionDeg)), text: true }]),
       ]}
       // Open-Meteo のライセンスで、データを表示する場所の隣に出典のリンクが求められている
-      headerEnd={
-        <p className="text-xs text-muted-foreground">
-          {t.rich("attribution", {
-            link: (chunks) => (
-              <a
-                href="https://open-meteo.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2"
-              >
-                {chunks}
-              </a>
-            ),
-          })}
-        </p>
+      titleAside={
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-muted-foreground underline underline-offset-2"
+        >
+          {t("attribution")}
+        </a>
       }
     />
   );

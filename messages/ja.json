@@ -320,7 +320,7 @@
     "pressure": "気圧",
     "wind": "風速",
     "windDirection": "風向き",
-    "attribution": "天気データ: <link>Open-Meteo.com</link>",
+    "attribution": "Open-Meteo",
     "codes": {
       "clear": "快晴",
       "mainlyClear": "晴れ",
