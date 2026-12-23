@@ -1,4 +1,5 @@
 import type { DriveMode } from "@/lib/driveMode";
+import { gMeterBottom } from "./drawGMeter";
 import type { Circle, Rect } from "./types";
 
 export interface DriveLayout {
@@ -8,12 +9,6 @@ export interface DriveLayout {
   speed: Rect;
   gMeter: Circle;
   stats: Rect;
-  hint: Rect;
-}
-
-function hintBelow(stats: Rect, width: number, height: number): Rect {
-  const y = stats.y + stats.h;
-  return { x: 0, y, w: width, h: Math.max(0, height - y) };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -33,7 +28,7 @@ interface ModeLayout {
 }
 
 const MODE_LAYOUTS: Record<DriveMode, ModeLayout> = {
-  street: { showCompass: true, speedHeightRatio: 0.45, speedWidthRatio: 0.58, meterScale: 1 },
+  street: { showCompass: true, speedHeightRatio: 0.45, speedWidthRatio: 0.58, meterScale: 0.94 },
   circuit: { showCompass: false, speedHeightRatio: 0.3, speedWidthRatio: 0.5, meterScale: 0.92 },
 };
 
@@ -43,8 +38,6 @@ const CONTENT_TOP = 32;
 const COMPASS_H = 52;
 
 const TOP_BAR_H = 44;
-
-const HINT_AREA_H = 60;
 
 export function computeLayout(width: number, height: number, mode: DriveMode): DriveLayout {
   const { showCompass, speedHeightRatio, speedWidthRatio, meterScale } = MODE_LAYOUTS[mode];
@@ -56,7 +49,9 @@ export function computeLayout(width: number, height: number, mode: DriveMode): D
   const top: Rect = { x: pad, y: topY, w: width - pad * 2, h: TOP_BAR_H };
 
   const statsH = clamp(shortSide * 0.14, 52, 110);
-  const stats: Rect = { x: pad, y: height - statsH - HINT_AREA_H, w: width - pad * 2, h: statsH };
+  // 横画面は高さが足りないため、下のボタンとの間隔を縦画面より詰める
+  const statsBottom = isLandscape ? clamp(shortSide * 0.06, 20, 48) : clamp(shortSide * 0.1, 32, 72);
+  const stats: Rect = { x: pad, y: height - statsH - statsBottom, w: width - pad * 2, h: statsH };
 
   const bodyW = width - pad * 2;
   const compassW = Math.min(bodyW, COMPASS_MAX_W);
@@ -76,19 +71,18 @@ export function computeLayout(width: number, height: number, mode: DriveMode): D
     const columnStats: Rect = { x: pad, y: stats.y, w: speedW, h: statsH };
     const r = meterRadius(meterW, columnH);
     const gMeter: Circle = { cx: pad + speedW + pad + meterW / 2, cy: bodyTop + columnH / 2, r };
-    return { top, compass, speed, gMeter, stats: columnStats, hint: hintBelow(columnStats, width, height) };
+    return { top, compass, speed, gMeter, stats: columnStats };
   }
 
-  const bottomSpace = clamp(shortSide * 0.08, 24, 64);
-  const portraitBodyH = Math.max(0, bodyH - bottomSpace);
-  const speedH = Math.max(0, portraitBodyH - pad) * speedHeightRatio;
+  const speedH = Math.max(0, bodyH - pad) * speedHeightRatio;
   const speed: Rect = { x: pad, y: bodyTop, w: bodyW, h: speedH };
   const meterTop = bodyTop + speedH + pad;
-  const meterH = Math.max(0, portraitBodyH - speedH - pad);
+  const meterH = Math.max(0, bodyH - speedH - pad);
   const r = meterRadius(bodyW, meterH);
   const lift = clamp(shortSide * 0.04, 12, 32);
-  const statsLift = lift + clamp(shortSide * 0.04, 12, 32);
   const gMeter: Circle = { cx: width / 2, cy: meterTop + meterH / 2 - lift, r };
-  const liftedStats: Rect = { ...stats, y: stats.y - statsLift };
-  return { top, compass, speed, gMeter, stats: liftedStats, hint: hintBelow(liftedStats, width, height) };
+  // 統計を、Gメーターの下端と開始ボタン（画面の下端）の中間に置く
+  const meterBottom = gMeterBottom(gMeter);
+  const centeredStats: Rect = { ...stats, y: meterBottom + (height - meterBottom - statsH) / 2 };
+  return { top, compass, speed, gMeter, stats: centeredStats };
 }

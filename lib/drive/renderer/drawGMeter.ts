@@ -7,6 +7,13 @@ const RING_STEP_G = 0.5;
 const TRAIL_DOT_INTERVAL_MS = 75;
 const TRAIL_MAX_OPACITY = 0.75;
 const AXIS_VALUE_RATIO = 0.16;
+const axisValueSize = (r: number) => Math.max(10, r * AXIS_VALUE_RATIO);
+const axisValueGap = (r: number) => r * 0.04;
+
+/** 外周の下に描く数値も含めた、Gメーターの下端の y 座標 */
+export function gMeterBottom({ cy, r }: Circle): number {
+  return cy + r + axisValueGap(r) + axisValueSize(r);
+}
 
 export interface GMeterOptions {
   fullScaleG: number;
@@ -75,8 +82,8 @@ export function drawGMeter(
 function drawAxisValues(ctx: CanvasRenderingContext2D, circle: Circle, options: GMeterOptions): void {
   const { cx, cy, r } = circle;
   const { axisValues } = options;
-  const size = Math.max(10, r * AXIS_VALUE_RATIO);
-  const gap = r * 0.04;
+  const size = axisValueSize(r);
+  const gap = axisValueGap(r);
   const values: { value: number; x: number; y: number; align: CanvasTextAlign; baseline: CanvasTextBaseline }[] = [
     { value: axisValues?.braking ?? 0, x: cx, y: cy - r - gap, align: "center", baseline: "bottom" },
     { value: axisValues?.acceleration ?? 0, x: cx, y: cy + r + gap, align: "center", baseline: "top" },

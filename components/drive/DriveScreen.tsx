@@ -3,7 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -44,9 +44,17 @@ export function DriveScreen() {
     }),
     [t, tCommon, tUnits, unit],
   );
+  const { phase, error, wakeLock } = ui;
+  // 記録前は統計にまだ値がないため、同じ枠に案内文を出す
+  let message: string | null = null;
+  if (phase === "idle" || phase === "starting") message = t("startHint");
+  else if (phase === "calibrating") message = t("calibrating");
+  const statsVisible = message === null;
+
   const labelsRef = useRef(labels);
   const unitRef = useRef(unit);
   const modeRef = useRef(mode);
+  const statsVisibleRef = useRef(statsVisible);
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
@@ -68,6 +76,12 @@ export function DriveScreen() {
     rendererRef.current?.setMode(mode);
   }, [mode]);
 
+  // 案内文と統計が1フレームでも重ならないよう、ブラウザの描画前に切り替える
+  useLayoutEffect(() => {
+    statsVisibleRef.current = statsVisible;
+    rendererRef.current?.setStatsVisible(statsVisible);
+  }, [statsVisible]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -77,6 +91,7 @@ export function DriveScreen() {
     rendererRef.current = renderer;
     renderer.setUnit(unitRef.current);
     renderer.setMode(modeRef.current);
+    renderer.setStatsVisible(statsVisibleRef.current);
     // next-themes のテーマが確定する前の最初のフレームも正しい配色で描くよう、<html> のクラスから決めておく
     setDrivePalette(document.documentElement.classList.contains("dark") ? "dark" : "light");
     renderer.start();
@@ -90,7 +105,6 @@ export function DriveScreen() {
     };
   }, []);
 
-  const { phase, error, wakeLock } = ui;
   const busy = phase === "starting" || phase === "saving";
   const canLeave = phase !== "recording" && phase !== "saving";
 
@@ -101,10 +115,6 @@ export function DriveScreen() {
   useEffect(() => {
     if (wakeLock === "failed" || wakeLock === "unsupported") toast.info(t(`wakeLock.${wakeLock}`));
   }, [wakeLock, t, toast]);
-
-  let message: string | null = null;
-  if (phase === "idle") message = t("startHint");
-  else if (phase === "calibrating") message = t("calibrating");
 
   return (
     <div className="drive-screen absolute inset-0 flex flex-col bg-white text-foreground dark:bg-black [padding:env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]">
@@ -120,8 +130,8 @@ export function DriveScreen() {
         {message && layout && (
           <p
             role="status"
-            style={{ left: 0, right: 0, bottom: 0, height: layout.hint.h }}
-            className="absolute flex items-center justify-center px-4 text-center text-sm text-muted-foreground"
+            style={{ left: layout.stats.x, top: layout.stats.y, width: layout.stats.w, height: layout.stats.h }}
+            className="absolute flex items-center justify-center text-center text-sm text-muted-foreground"
           >
             {message}
           </p>
