@@ -24,6 +24,7 @@ export class DriveRenderer {
   private layout: DriveLayout | null = null;
   private unit: DistanceUnit = defaultDistanceUnit;
   private mode: DriveMode = defaultDriveMode;
+  private statsVisible = true;
   private readonly compass = new CompassTape();
 
   constructor(
@@ -65,6 +66,11 @@ export class DriveRenderer {
     if (this.layout) this.updateLayout();
   }
 
+  /** 統計の枠に案内文を重ねる間は false にする */
+  setStatsVisible(visible: boolean): void {
+    this.statsVisible = visible;
+  }
+
   private toSpeed(mps: number | null): number | null {
     return mps === null ? null : mpsToUnit(mps, this.unit);
   }
@@ -102,7 +108,7 @@ export class DriveRenderer {
     if (layout.compass) this.compass.draw(ctx, layout.compass, frame, this.labels);
     drawSpeed(ctx, layout.speed, this.toSpeed(frame.speedMps), this.labels);
     drawGMeter(ctx, layout.gMeter, frame.g, frame.gTrail, this.gMeterOptions(frame));
-    drawStats(ctx, layout.stats, this.statItems(frame));
+    if (this.statsVisible) drawStats(ctx, layout.stats, this.statItems(frame));
   }
 
   private gMeterOptions(frame: DriveFrame): GMeterOptions {
