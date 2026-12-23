@@ -6,13 +6,12 @@ import { COLORS, NUMBER_FONT, type Circle } from "./types";
 const RING_STEP_G = 0.5;
 const TRAIL_DOT_INTERVAL_MS = 75;
 const TRAIL_MAX_OPACITY = 0.75;
+const AXIS_VALUE_RATIO = 0.16;
 
 export interface GMeterOptions {
   fullScaleG: number;
   /** 外周の上下左右に描く値 */
   axisValues: DirectionalG | null;
-  /** 半径に対する axisValues の文字の大きさ */
-  axisValueRatio: number;
 }
 
 /** ドットは車内の物体が受ける慣性力の向きに動く（減速で上、加速で下、右旋回で左） */
@@ -75,8 +74,8 @@ export function drawGMeter(
 
 function drawAxisValues(ctx: CanvasRenderingContext2D, circle: Circle, options: GMeterOptions): void {
   const { cx, cy, r } = circle;
-  const { axisValues, axisValueRatio } = options;
-  const size = Math.max(10, r * axisValueRatio);
+  const { axisValues } = options;
+  const size = Math.max(10, r * AXIS_VALUE_RATIO);
   const gap = r * 0.04;
   const values: { value: number; x: number; y: number; align: CanvasTextAlign; baseline: CanvasTextBaseline }[] = [
     { value: axisValues?.braking ?? 0, x: cx, y: cy - r - gap, align: "center", baseline: "bottom" },

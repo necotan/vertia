@@ -19,6 +19,8 @@ function hintBelow(stats: Rect, width: number, height: number): Rect {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 const G_METER_SIZE_RATIO = 0.85;
+// 半径に対する、Gメーターの左右の外側に描く数値の幅（drawGMeter の AXIS_VALUE_RATIO の文字が収まる値）
+const AXIS_VALUE_WIDTH_RATIO = 0.45;
 
 interface ModeLayout {
   showCompass: boolean;
@@ -26,15 +28,13 @@ interface ModeLayout {
   speedHeightRatio: number;
   /** 横画面で、左右の列の幅の合計に対する速度側の割合 */
   speedWidthRatio: number;
-  /** 半径に対する、Gメーターの左右の外側に描く数値の幅 */
-  axisValueWidthRatio: number;
   /** 枠に収まる最大の大きさに対するGメーターの割合 */
   meterScale: number;
 }
 
 const MODE_LAYOUTS: Record<DriveMode, ModeLayout> = {
-  street: { showCompass: true, speedHeightRatio: 0.45, speedWidthRatio: 0.58, axisValueWidthRatio: 0.3, meterScale: 1 },
-  circuit: { showCompass: false, speedHeightRatio: 0.3, speedWidthRatio: 0.5, axisValueWidthRatio: 0.45, meterScale: 0.92 },
+  street: { showCompass: true, speedHeightRatio: 0.45, speedWidthRatio: 0.58, meterScale: 1 },
+  circuit: { showCompass: false, speedHeightRatio: 0.3, speedWidthRatio: 0.5, meterScale: 0.92 },
 };
 
 const COMPASS_MAX_W = 480;
@@ -47,7 +47,7 @@ const TOP_BAR_H = 44;
 const HINT_AREA_H = 60;
 
 export function computeLayout(width: number, height: number, mode: DriveMode): DriveLayout {
-  const { showCompass, speedHeightRatio, speedWidthRatio, axisValueWidthRatio, meterScale } = MODE_LAYOUTS[mode];
+  const { showCompass, speedHeightRatio, speedWidthRatio, meterScale } = MODE_LAYOUTS[mode];
   const shortSide = Math.min(width, height);
   const pad = clamp(shortSide * 0.04, 8, 32);
   const isLandscape = width > height;
@@ -64,7 +64,7 @@ export function computeLayout(width: number, height: number, mode: DriveMode): D
     ? { x: (width - compassW) / 2, y: CONTENT_TOP, w: compassW, h: COMPASS_H }
     : null;
   const meterRadius = (w: number, h: number) =>
-    Math.max(0, Math.min((Math.min(w, h) / 2) * G_METER_SIZE_RATIO, w / 2 / (1 + axisValueWidthRatio))) * meterScale;
+    Math.max(0, Math.min((Math.min(w, h) / 2) * G_METER_SIZE_RATIO, w / 2 / (1 + AXIS_VALUE_WIDTH_RATIO))) * meterScale;
   const bodyTop = top.y + top.h + pad;
   const bodyH = Math.max(0, stats.y - pad - bodyTop);
 
