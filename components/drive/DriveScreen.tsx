@@ -39,7 +39,6 @@ export function DriveScreen() {
       gpsAccuracyUnit: tUnits("m"),
       gpsWaiting: t("canvas.gpsWaiting"),
       gMagnitude: t("canvas.gMagnitude"),
-      gPeak: t("canvas.gPeak"),
       degreeUnit: tUnits("degree"),
       directions: DIRECTION_KEYS.map((key) => tCommon(`directions.${key}`)),
     }),

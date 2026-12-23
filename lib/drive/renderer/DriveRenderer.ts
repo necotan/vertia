@@ -1,6 +1,5 @@
 import { defaultDriveMode, type DriveMode } from "@/lib/driveMode";
 import { defaultDistanceUnit, metersToUnit, mpsToUnit, type DistanceUnit } from "@/lib/units";
-import { toDirectionalG } from "../gPeaks";
 import { drawGMeter, type GMeterOptions } from "./drawGMeter";
 import { CompassTape } from "./drawCompass";
 import { drawGpsAccuracy } from "./drawGpsAccuracy";
@@ -107,11 +106,11 @@ export class DriveRenderer {
   }
 
   private gMeterOptions(frame: DriveFrame): GMeterOptions {
-    const fullScaleG = FULL_SCALE_G[this.mode];
-    if (this.mode === "circuit") {
-      return { fullScaleG, axisValues: frame.gPeaks, axisValueRatio: 0.16, axisLabel: this.labels.gPeak };
-    }
-    return { fullScaleG, axisValues: frame.g && toDirectionalG(frame.g), axisValueRatio: 0.1 };
+    return {
+      fullScaleG: FULL_SCALE_G[this.mode],
+      axisValues: frame.gPeaks,
+      axisValueRatio: this.mode === "circuit" ? 0.16 : 0.1,
+    };
   }
 
   private statItems(frame: DriveFrame): StatItem[] {

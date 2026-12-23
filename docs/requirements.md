@@ -124,13 +124,12 @@ The bottom navigation (`nav.home`, `nav.sessions`, `nav.map`, `nav.settings`) is
   |---|---|---|
   | Portrait height, speed : G-meter | 4.5 : 5.5 | 3 : 7 (the meter is drawn at 92% of the size that fits) |
   | G-meter full scale | 1.0 G | 1.5 G |
-  | Values around the G-meter | Current G per direction | Max G per direction (`drive.canvas.gPeak`, while recording only) |
   | Bottom row | Distance, average speed, max speed | Average speed, max speed, combined G |
   | Compass tape | Shown | Not shown |
 
   - The street full scale is smaller because everyday driving rarely exceeds 0.5 G, which would barely move the dot at 1.5 G.
 - Primary display:
-  - **Circular G-meter**: G-force is shown by the dot's offset from the center. Rings are drawn every 0.5 G up to the full scale. The dot leaves a trail of the last 1.5 s.
+  - **Circular G-meter**: G-force is shown by the dot's offset from the center. Rings are drawn every 0.5 G up to the full scale. The dot leaves a trail of the last 1.5 s. The values around the meter are the max G per direction (while recording only).
   - **Speed**: shown as the largest numeric text on the screen.
 - Auxiliary information (drawn smaller than the speed value):
   - Distance (`drive.canvas.distance`)

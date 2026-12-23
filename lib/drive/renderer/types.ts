@@ -29,7 +29,6 @@ export interface DriveLabels {
   gpsAccuracyUnit: string;
   gpsWaiting: string;
   gMagnitude: string;
-  gPeak: string;
   degreeUnit: string;
   /** 北から時計回りの8方位 */
   directions: readonly string[];
