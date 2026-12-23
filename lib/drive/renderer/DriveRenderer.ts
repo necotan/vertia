@@ -106,11 +106,7 @@ export class DriveRenderer {
   }
 
   private gMeterOptions(frame: DriveFrame): GMeterOptions {
-    return {
-      fullScaleG: FULL_SCALE_G[this.mode],
-      axisValues: frame.gPeaks,
-      axisValueRatio: this.mode === "circuit" ? 0.16 : 0.1,
-    };
+    return { fullScaleG: FULL_SCALE_G[this.mode], axisValues: frame.gPeaks };
   }
 
   private statItems(frame: DriveFrame): StatItem[] {
