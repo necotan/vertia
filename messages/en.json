@@ -302,8 +302,7 @@
       "max": "MAX",
       "gpsAccuracy": "GPS ±",
       "gpsWaiting": "Acquiring GPS",
-      "gMagnitude": "TOTAL G",
-      "gPeak": "MAX G"
+      "gMagnitude": "TOTAL G"
     },
     "wakeLock": {
       "failed": "Could not keep the screen awake",

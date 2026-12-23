@@ -1,7 +1,7 @@
 import type { GForce } from "../gForce";
 import type { DirectionalG } from "../gPeaks";
 import { G_TRAIL_DURATION_MS, type GTrailPoint } from "../gTrail";
-import { COLORS, LABEL_FONT, NUMBER_FONT, type Circle } from "./types";
+import { COLORS, NUMBER_FONT, type Circle } from "./types";
 
 const RING_STEP_G = 0.5;
 const TRAIL_DOT_INTERVAL_MS = 75;
@@ -13,8 +13,6 @@ export interface GMeterOptions {
   axisValues: DirectionalG | null;
   /** 半径に対する axisValues の文字の大きさ */
   axisValueRatio: number;
-  /** axisValues が何の値かを示す見出し */
-  axisLabel?: string;
 }
 
 /** ドットは車内の物体が受ける慣性力の向きに動く（減速で上、加速で下、右旋回で左） */
@@ -77,7 +75,7 @@ export function drawGMeter(
 
 function drawAxisValues(ctx: CanvasRenderingContext2D, circle: Circle, options: GMeterOptions): void {
   const { cx, cy, r } = circle;
-  const { axisValues, axisValueRatio, axisLabel } = options;
+  const { axisValues, axisValueRatio } = options;
   const size = Math.max(10, r * axisValueRatio);
   const gap = r * 0.04;
   const values: { value: number; x: number; y: number; align: CanvasTextAlign; baseline: CanvasTextBaseline }[] = [
@@ -93,14 +91,6 @@ function drawAxisValues(ctx: CanvasRenderingContext2D, circle: Circle, options: 
     ctx.textAlign = align;
     ctx.textBaseline = baseline;
     ctx.fillText(value.toFixed(2), x, y);
-  }
-
-  if (axisLabel) {
-    ctx.fillStyle = COLORS.subText;
-    ctx.font = `${Math.max(10, size * 0.7)}px ${LABEL_FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(axisLabel, cx - r, cy - r - gap);
   }
 }
 

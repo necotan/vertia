@@ -8,7 +8,7 @@ export interface DirectionalG {
   leftTurn: number;
 }
 
-export function toDirectionalG(g: GForce): DirectionalG {
+function toDirectionalG(g: GForce): DirectionalG {
   return {
     braking: Math.max(0, -g.longitudinal),
     acceleration: Math.max(0, g.longitudinal),
