@@ -133,6 +133,6 @@ Sessions already stored on devices and session files already exported must keep 
 3. `lib/db/sessionTransfer.ts`: increase `FILE_VERSION` and add it to `SUPPORTED_FILE_VERSIONS`, keeping every older version. When an older file lacks the field, read it as `null` or its default.
 4. Update the version history in 1 and the `version` row in 2.
 
-A new localStorage key also goes into `SETTING_KEYS` and `restoreSettings` in `lib/settingsBackup.ts`, and into the list in §4.
+A new localStorage key also goes into `lib/settingsBackup.ts` and the list in §4. For a setting chosen from a fixed list, create it with `createStoredSetting` (`lib/storedSetting.ts`) and add it to `STORED_SETTINGS`. A value that falls back to its defaults when read, such as JSON, goes into `RAW_SETTING_KEYS`.
 
 An app older than the data rejects it (`schemaVersion` or file `version` newer than it supports) instead of misreading it.

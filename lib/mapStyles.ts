@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { createStoredSetting, useStoredSetting } from "@/lib/storedSetting";
 
 export const mapStyleIds = ["positron", "bright", "liberty", "dark", "fiord", "3d"] as const;
 export type MapStyleId = (typeof mapStyleIds)[number];
@@ -68,47 +68,14 @@ export const MAP_STYLES: Record<MapStyleId, MapStyle> = {
   },
 };
 
-export const MAP_STYLE_STORAGE_KEY = "vertia.mapStyle";
-const MAP_STYLE_CHANGE_EVENT = "vertia:map-style-change";
-
-export function isMapStyleId(value: unknown): value is MapStyleId {
-  return typeof value === "string" && (mapStyleIds as readonly string[]).includes(value);
-}
-
-export function detectMapStyle(): MapStyleId | null {
-  try {
-    const stored = window.localStorage.getItem(MAP_STYLE_STORAGE_KEY);
-    if (isMapStyleId(stored)) return stored;
-  } catch {
-  }
-  return null;
-}
-
-export function saveMapStyle(style: MapStyleId): void {
-  try {
-    window.localStorage.setItem(MAP_STYLE_STORAGE_KEY, style);
-  } catch {
-  }
-  window.dispatchEvent(new CustomEvent(MAP_STYLE_CHANGE_EVENT));
-}
+// 未保存ならテーマに合わせたスタイルを使う (themeMapStyle) ため、既定値は持たない
+export const mapStyleSetting = createStoredSetting<MapStyleId, null>("vertia.mapStyle", mapStyleIds, null);
+export const saveMapStyle = mapStyleSetting.save;
 
 export function themeMapStyle(theme: "light" | "dark"): MapStyleId {
   return theme === "dark" ? "dark" : "positron";
 }
 
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener(MAP_STYLE_CHANGE_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(MAP_STYLE_CHANGE_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getServerSnapshot(): MapStyleId | null {
-  return null;
-}
-
 export function useSavedMapStyle(): MapStyleId | null {
-  return useSyncExternalStore(subscribe, detectMapStyle, getServerSnapshot);
+  return useStoredSetting(mapStyleSetting);
 }
