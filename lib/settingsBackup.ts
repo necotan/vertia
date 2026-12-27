@@ -1,37 +1,34 @@
-import { DRIVE_MODE_STORAGE_KEY, isDriveMode, saveDriveMode } from "@/lib/driveMode";
+import { driveModeSetting } from "@/lib/driveMode";
 import { EXPLORED_MAP_VIEW_STORAGE_KEY } from "@/lib/exploredMapView";
 import { isAppLocale, LOCALE_STORAGE_KEY, saveLocale } from "@/lib/i18n/config";
-import { isMapStyleId, MAP_STYLE_STORAGE_KEY, saveMapStyle } from "@/lib/mapStyles";
-import {
-  isSpeedPaletteId,
-  isSpeedScaleId,
-  ROUTE_SPEED_COLORS_STORAGE_KEY,
-  saveRouteSpeedColors,
-  saveSpeedPalette,
-  saveSpeedScale,
-  SPEED_PALETTE_STORAGE_KEY,
-  SPEED_SCALE_STORAGE_KEY,
-} from "@/lib/routeColorMode";
+import { mapStyleSetting } from "@/lib/mapStyles";
+import { routeSpeedColorsSetting, speedPaletteSetting, speedScaleSetting } from "@/lib/routeColorMode";
 import { SHARE_CARD_STORAGE_KEY } from "@/lib/shareCard/options";
 import { isThemeId, THEME_STORAGE_KEY, type ThemeId } from "@/lib/theme";
-import { DISTANCE_UNIT_STORAGE_KEY, isDistanceUnit, saveDistanceUnit } from "@/lib/units";
+import { distanceUnitSetting } from "@/lib/units";
 
-// 設定を localStorage に増やしたら、ここにも加える (docs/data-model.md §4)
+// 設定を localStorage に増やしたら、STORED_SETTINGS か RAW_SETTING_KEYS にも加える (docs/data-model.md §5)
+const STORED_SETTINGS = [
+  distanceUnitSetting,
+  driveModeSetting,
+  mapStyleSetting,
+  routeSpeedColorsSetting,
+  speedPaletteSetting,
+  speedScaleSetting,
+];
+
+// 画面を開くたびに読み直し、壊れた値は読むときに既定値へ戻すため、文字列のまま書き戻す
+const RAW_SETTING_KEYS = [EXPLORED_MAP_VIEW_STORAGE_KEY, SHARE_CARD_STORAGE_KEY];
+
 const SETTING_KEYS = [
   LOCALE_STORAGE_KEY,
   THEME_STORAGE_KEY,
-  DISTANCE_UNIT_STORAGE_KEY,
-  DRIVE_MODE_STORAGE_KEY,
-  MAP_STYLE_STORAGE_KEY,
-  EXPLORED_MAP_VIEW_STORAGE_KEY,
-  ROUTE_SPEED_COLORS_STORAGE_KEY,
-  SPEED_PALETTE_STORAGE_KEY,
-  SPEED_SCALE_STORAGE_KEY,
-  SHARE_CARD_STORAGE_KEY,
-] as const;
+  ...STORED_SETTINGS.map((setting) => setting.key),
+  ...RAW_SETTING_KEYS,
+];
 
 /** localStorage のキーと、保存されていた文字列そのまま */
-export type BackupSettings = Partial<Record<(typeof SETTING_KEYS)[number], string>>;
+export type BackupSettings = Partial<Record<string, string>>;
 
 export function collectSettings(): BackupSettings {
   const settings: BackupSettings = {};
@@ -63,21 +60,11 @@ export function restoreSettings(settings: BackupSettings, setTheme: (theme: Them
   if (isAppLocale(locale)) saveLocale(locale);
   const theme = settings[THEME_STORAGE_KEY];
   if (isThemeId(theme)) setTheme(theme);
-  const distanceUnit = settings[DISTANCE_UNIT_STORAGE_KEY];
-  if (isDistanceUnit(distanceUnit)) saveDistanceUnit(distanceUnit);
-  const driveMode = settings[DRIVE_MODE_STORAGE_KEY];
-  if (isDriveMode(driveMode)) saveDriveMode(driveMode);
-  const mapStyle = settings[MAP_STYLE_STORAGE_KEY];
-  if (isMapStyleId(mapStyle)) saveMapStyle(mapStyle);
-  const routeSpeedColors = settings[ROUTE_SPEED_COLORS_STORAGE_KEY];
-  if (routeSpeedColors === "on" || routeSpeedColors === "off") saveRouteSpeedColors(routeSpeedColors === "on");
-  const speedPalette = settings[SPEED_PALETTE_STORAGE_KEY];
-  if (isSpeedPaletteId(speedPalette)) saveSpeedPalette(speedPalette);
-  const speedScale = settings[SPEED_SCALE_STORAGE_KEY];
-  if (isSpeedScaleId(speedScale)) saveSpeedScale(speedScale);
-
-  // この2つは画面を開くたびに読み直し、壊れた値は読むときに既定値へ戻すため、文字列のまま書き戻す
-  for (const key of [EXPLORED_MAP_VIEW_STORAGE_KEY, SHARE_CARD_STORAGE_KEY] as const) {
+  for (const setting of STORED_SETTINGS) {
+    const value = settings[setting.key];
+    if (value !== undefined) setting.restore(value);
+  }
+  for (const key of RAW_SETTING_KEYS) {
     const value = settings[key];
     if (value === undefined) continue;
     try {
